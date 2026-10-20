@@ -53,6 +53,10 @@ features:
     default: true
   supports_06_nozzle:
     default: true
+visual:
+  bed_model: voron24_350_bed.stl
+  bed_texture: voron24_350.svg
+  thumbnail: VORON24_350_thumbnail.svg
 ---
 kind: tool
 technology: FFF
