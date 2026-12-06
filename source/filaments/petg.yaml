@@ -15,7 +15,7 @@ PETG:
     filament_vendor: Prusa Polymers
   printers:
     voron:
-      vars: {pressure_advance: 0.05, max_accel: 3000}
+      vars: {pressure_advance: 0.05}
       values:
         bed_temperature: 85
         bridge_fan_speed: 85
@@ -89,7 +89,7 @@ PETG-CF:
     filament_cost: 40
   printers:
     voron:
-      vars: {pressure_advance: 0.045, max_accel: 2000}
+      vars: {pressure_advance: 0.045}
       values:
         extrusion_multiplier: 0.95
         # Prusa's PETG-CF presets (and the XL and Mk3 ones here) are typed PETG for
@@ -159,7 +159,6 @@ PET-CF:
       nozzle_temperature_range_high: 320
   printers:
     voron:
-      vars: {max_accel: 2000}
       values:
         first_layer_temperature: 305
         temperature: 305

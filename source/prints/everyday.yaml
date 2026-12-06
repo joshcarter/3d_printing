@@ -96,7 +96,8 @@ Slow:
         infill_speed: 75
         solid_infill_speed: 75
         top_solid_infill_speed: 50
-        # At or below 2000, the lowest per-filament acceleration ceiling (CF, nylon).
+        # Gentler than Normal's 2500-3000: Slow and Structural are the presets for
+        # fibre-filled and nylon filaments.
         default_acceleration: 2000
         external_perimeter_acceleration: 1500
         perimeter_acceleration: 2000

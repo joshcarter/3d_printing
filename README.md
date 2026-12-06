@@ -53,7 +53,7 @@ PETG:
     # ...
   printers:
     voron:
-      vars: {pressure_advance: 0.05, max_accel: 3000}
+      vars: {pressure_advance: 0.05}
       values:                      # the Voron has no Prusa preset under it,
         temperature: 250           # so everything it needs is here
         extrusion_multiplier: 0.98
@@ -83,7 +83,7 @@ PETG-CF:
     filament_cost: 40
   printers:
     voron:
-      vars: {pressure_advance: 0.045, max_accel: 2000}
+      vars: {pressure_advance: 0.045}
       values:
         extrusion_multiplier: 0.95
       variants:
@@ -123,7 +123,7 @@ The source should say what is meant to differ, and nothing else.
   your own and meant for every printer (PA6-CF and PET-CF do this). A family-level value
   overrides Prusa's preset on the XL and Mk3.
 - **Voron block:** the Voron has no Prusa preset under it, so its block holds everything
-  it needs: temperatures, cooling, flow, and the `pressure_advance` / `max_accel` vars.
+  it needs: temperatures, cooling, flow, and the `pressure_advance` var.
   Max volumetric speed, and anything else that depends on the nozzle, goes on the variant.
 - **XL and Mk3 blocks:** a `base:` (the nearest Prusa preset) plus only what you
   deliberately set differently: your calibration results and your own tuning. Everything
@@ -193,9 +193,7 @@ sets the vars in its printer block:
 filament:
   values:
     end_filament_gcode: ''
-    start_filament_gcode: |-
-      SET_PRESSURE_ADVANCE ADVANCE=${pressure_advance}
-      SET_VELOCITY_LIMIT ACCEL=${max_accel}
+    start_filament_gcode: SET_PRESSURE_ADVANCE ADVANCE=${pressure_advance}
 
 # printers/xl.yaml (input shaper firmware)
 filament:
@@ -211,8 +209,8 @@ filament:
 ```
 
 `pressure_advance` is the one name for pressure advance / linear advance on every
-printer. Keep `pressure_advance` and `max_accel` on the Voron: the Orca output maps
-them to Orca's own settings. A filament that should emit something else can set
+printer. Keep `pressure_advance` on the Voron: the Orca output maps
+it to Orca's own setting. A filament that should emit something else can set
 `start_filament_gcode` itself (and then also `filament_start_gcode` in its `orca:`
 block, see below); none does at present.
 
@@ -283,7 +281,7 @@ machines `Voron 0.4mm` and `Voron 350 - 0.6mm`; and there is one Orca process,
   `orca: {values: {...}}` can sit next to `values` at family, printer block or variant
   level and resolves in the same order. Keys must exist in `presetgen/schema/orca.json`;
   `${var}` works as in `values`. The Voron's Orca filament start gcode is
-  `SET_VELOCITY_LIMIT ACCEL=${max_accel}` (no `SET_PRESSURE_ADVANCE`: Orca sets that).
+  empty (no `SET_PRESSURE_ADVANCE`: Orca sets that itself).
 
 ```yaml
 PET-CF:
@@ -401,7 +399,7 @@ max flowrate, retraction). Then either:
 **New filament.** Add a family to the right file under `source/filaments/` (or a new
 file). If it is a variation of an existing material, start with `like:` and set only
 what differs. List the printers and variants to generate, e.g.
-`printers: {voron: {vars: {pressure_advance: 0.04, max_accel: 2000}, variants: {'0.4': {}}}}`.
+`printers: {voron: {vars: {pressure_advance: 0.04}, variants: {'0.4': {}}}}`.
 For XL/Mk3, give a `base:` Prusa preset and the vars of the printer's start gcode
 template (see "Vars and templates"): XL
 `vars: {pressure_advance: {0.25: ..., 0.4: ..., 0.6: ...}, heatbreak_temp: 36}`, Mk3

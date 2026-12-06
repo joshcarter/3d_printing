@@ -77,7 +77,7 @@ PP+GF30:
   printers:
     voron:
       # Pressure advance is an unverified seed (see decisions); accel as for other filled materials.
-      vars: {pressure_advance: 0.02, max_accel: 2000}
+      vars: {pressure_advance: 0.02}
       values:
         bed_temperature: 85
         bridge_fan_speed: 60

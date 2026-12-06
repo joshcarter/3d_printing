@@ -135,7 +135,7 @@
 		"20"
 	],
 	"filament_start_gcode": [
-		"SET_VELOCITY_LIMIT ACCEL=2000"
+		""
 	],
 	"filament_toolchange_delay": [
 		"0"

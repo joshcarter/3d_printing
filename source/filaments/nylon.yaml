@@ -17,7 +17,7 @@ Bridge:
     filament_vendor: Taulman
   printers:
     voron:
-      vars: {pressure_advance: 0.04, max_accel: 2000}
+      vars: {pressure_advance: 0.04}
       values:
         bed_temperature: 85
         bridge_fan_speed: 40
@@ -51,7 +51,7 @@ Easy Nylon:
     filament_type: PA
   printers:
     voron:
-      vars: {pressure_advance: 0.04, max_accel: 2000}
+      vars: {pressure_advance: 0.04}
       values:
         bridge_fan_speed: 20
         cooling: false
@@ -103,7 +103,7 @@ PA6:
     slowdown_below_layer_time: 20
   printers:
     voron:
-      vars: {pressure_advance: 0.04, max_accel: 2000}
+      vars: {pressure_advance: 0.04}
       values:
         bed_temperature: 50
         extrusion_multiplier: 0.97
@@ -190,7 +190,7 @@ PA6-CF:
       variants:
         all: {}
     voron:
-      vars: {pressure_advance: 0.02, max_accel: 2000}
+      vars: {pressure_advance: 0.02}
       values:
         extrusion_multiplier: 0.97
       variants:

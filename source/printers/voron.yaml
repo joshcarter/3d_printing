@@ -19,15 +19,13 @@ variants:
     suffix: ""
     condition: printer_notes=~/.*VORON.*/
 
-# Under every Voron filament preset. Each filament sets the two vars in its
-# `printers.voron.vars`; the few that don't use this gcode set
-# start_filament_gcode themselves.
+# Under every Voron filament preset. Each filament sets `pressure_advance` in its
+# `printers.voron.vars`. Acceleration is the print preset's business: a filament
+# cannot limit it (see "Klipper-side constraints" in CLAUDE.md).
 filament:
   values:
     end_filament_gcode: ''
-    start_filament_gcode: |-
-      SET_PRESSURE_ADVANCE ADVANCE=${pressure_advance}
-      SET_VELOCITY_LIMIT ACCEL=${max_accel}
+    start_filament_gcode: SET_PRESSURE_ADVANCE ADVANCE=${pressure_advance}
 
 # Under every Voron print preset. The Voron has no Prusa preset underneath, so this
 # layer holds everything a print preset needs that is not the slicer default: the
@@ -48,7 +46,8 @@ print:
     overhang_speed_1: 50
     overhang_speed_2: 70%
     overhang_speed_3: 80%
-    # Accelerations within Klipper's max_accel (4000). PrusaSlicer sends them as M204.
+    # PrusaSlicer sends these as M204 at every feature change and Klipper applies them
+    # as given (max_accel in printer.cfg does not cap them), so keep them at or below 4000.
     default_acceleration: 2500
     external_perimeter_acceleration: 2500
     perimeter_acceleration: 2500
@@ -234,10 +233,9 @@ orca:
           nozzle_type: hardened_steel
   filament:
     values:
-      # Orca sets pressure advance itself (from the pressure_advance var), so only
-      # the accel limit goes into the start gcode. Filaments without the max_accel
-      # var override this in their `orca:` block.
-      filament_start_gcode: SET_VELOCITY_LIMIT ACCEL=${max_accel}
+      # Orca sets pressure advance itself (from the pressure_advance var), so the
+      # filament start gcode is empty.
+      filament_start_gcode: ''
   # The one process preset, used for calibration prints.
   process:
     name: Normal @Voron 0.4mm

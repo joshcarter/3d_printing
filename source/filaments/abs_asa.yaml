@@ -2,7 +2,7 @@
 # ABS and ASA are printed the same way, so ASA holds the shared settings (Voron
 # temperatures, flow and cooling) and ABS is `like` it, changing the material facts,
 # pressure advance, max flow and its Mk3 block. The -CF variants are `like` their base
-# material and add only what the carbon fibre changes (abrasive, +5C, accel 2000).
+# material and add only what the carbon fibre changes (abrasive, +5C).
 # On the Mk3 each preset keeps your own tuning (cooling, temperatures, flow,
 # retraction) over its Prusa base; stale copies of old Prusa values are gone.
 # HIPS is Mk3-only.
@@ -16,7 +16,7 @@ ASA:
     filament_vendor: Prusa Polymers
   printers:
     voron:
-      vars: {pressure_advance: 0.04, max_accel: 3000}
+      vars: {pressure_advance: 0.04}
       values:
         bed_temperature: 105
         bridge_fan_speed: 50
@@ -71,7 +71,6 @@ ASA-CF:
     filament_abrasive: true
   printers:
     voron:
-      vars: {max_accel: 2000}
       values:
         first_layer_temperature: 265
         temperature: 265
@@ -131,7 +130,7 @@ ABS-CF:
     filament_abrasive: true
   printers:
     voron:
-      vars: {pressure_advance: 0.04, max_accel: 2000}
+      vars: {pressure_advance: 0.04}
       values:
         first_layer_temperature: 265
         temperature: 265

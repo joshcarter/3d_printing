@@ -60,10 +60,11 @@ The print presets were cleaned up a day later; their part starts at the heading
   to change: it no longer follows Prusa's updates. Two stale values were refreshed
   (PETG family 0.055 -> 0.053 at 0.4mm; PLA family 0.02 -> 0.022 at 0.6mm). `PA6 @XL`
   and `PA612 @XL` emitted no pressure advance or heatbreak temperature and now do.
-- **[pick] Voron filaments that had no pressure advance or accel limit now have seeds**,
-  all unverified: Bridge and Easy Nylon 0.03 and 2000 (from `PA6 @Voron`), HTPLA 0.0325
-  and 4000 (from PLA), PP+GF30 0.02 and 2000. HTPLA and PP+GF30 previously sent a Marlin
-  `M900` command, which Klipper does not understand.
+- **[pick] Voron filaments that had no pressure advance now have seeds**, all
+  unverified: Bridge and Easy Nylon 0.03 (from `PA6 @Voron`; you have since set the
+  nylons to 0.04), HTPLA 0.0325 (from PLA), PP+GF30 0.02. HTPLA and PP+GF30 previously
+  sent a Marlin `M900` command, which Klipper does not understand. (They were also given
+  acceleration limits; those are gone for every filament, see below.)
 - **[fix] PETG on the XL lost stale copies of old Prusa values:** `PETG @XL` bed
   85 -> 80, first layer temperature 240 -> 250 and max volumetric speed 9.5 -> 12;
   `PETG-CF @XL` bed 85 -> 80. If any of those was your own choice, put it back in the
@@ -127,6 +128,26 @@ Your answers, and what they changed:
   Normal. Prusa has no 0.25mm STRUCTURAL preset for that nozzle, so Slow keeps
   `0.32mm STRUCTURAL @XLIS HF0.6` as its base (for the speeds) and sets the layer
   height. It still has one more top and one more bottom layer than Normal.
+
+## Per-filament acceleration limits removed (2026-12-06)
+
+Every Voron filament sent `SET_VELOCITY_LIMIT ACCEL=...` in its start G-code (4000 for
+PLA, 3000 for PETG, ABS and ASA, 2000 for the fibre-filled filaments and nylons). It
+never limited anything: PrusaSlicer sends `M204` ten lines later and at every feature
+change, Klipper keeps one acceleration value, and the last command wins. Every print
+ran at the print preset's accelerations, and still does. Your decision: remove the
+line. So:
+
+- The line is gone from all 25 Voron filament presets (and from their Orca presets,
+  whose filament start G-code is now empty), and the `max_accel` var is gone from the
+  filament source. No print changes.
+- Mentions of a "ceiling" or `max_accel` further down in this file are history.
+- `CLAUDE.md` no longer lists per-filament ceilings, and the comment on `max_accel` in
+  `voron/printer.cfg` now says what it is: the startup value, not a cap. (Only the
+  comment changed. Your old presets sent 5000 for travel and Klipper ran it.)
+- Acceleration is the print preset's: Normal 2500 on perimeters and 3000 on infill;
+  Slow and Structural 2000, and 1500 on external perimeters. Use Slow or Structural for
+  fibre-filled and nylon filaments, as you already do.
 
 ## Questions only you can answer
 
@@ -1077,9 +1098,10 @@ accelerations, on every printer and nozzle Normal has, and Structural is built o
   Prusa's STRUCTURAL numbers (45 / 80 / 45 / 120 / 140 / 75).
 - **[pick] Voron accelerations** are new (the old Slow had Normal's): default, perimeter,
   infill and solid infill 2000 (Normal: 2500 / 2500 / 3000 / 3000), external perimeter
-  1500 (2500). Top (1000), bridge (1500) and travel (4000) are Normal's. 2000 is the
-  lowest per-filament ceiling, so Slow and everything built on it stay within every
-  filament's ceiling while printing (see the acceleration question below).
+  1500 (2500). Top (1000), bridge (1500) and travel (4000) are Normal's. 2000 was the
+  lowest of the per-filament limits you had noted (they never took effect and are now
+  removed), which makes Slow and Structural the presets for fibre-filled and nylon
+  filaments.
 - **[pick] Mk3:** walls as in Prusa's QUALITY presets for the MK3 (external perimeter
   40 -> 25, perimeter 60 -> 45 at 0.4mm and 75 -> 45 at 0.6mm, small perimeter 25);
   infill speeds stay, since your Mk3 values (75) are already below Prusa's slow ones (80).
@@ -1269,15 +1291,5 @@ wider first layer sticks better. Presets: `Voron parts @XLIS 0.4mm`, `Voron part
 - **Overhang speeds on the XL**: yours were faster than Prusa's (35 / 40% / 60% against
   15 / 25 / 30). They were dropped as drift; put them in Normal's `xl` block if they were
   deliberate.
-- **Per-filament accel ceilings on the Voron do not work.** Each filament's start G-code
-  sends `SET_VELOCITY_LIMIT ACCEL=...` (2000 for PETG-CF) as a ceiling. But a sliced
-  PETG-CF part shows that one command followed, before the very first move, by `M204 S500`
-  and then hundreds of `M204` commands, one per feature and travel (500, 1000, 1500, 2500,
-  3000 and the travel value, 5000 before this cleanup). In Klipper `M204 S` and
-  `SET_VELOCITY_LIMIT ACCEL` set the same limit, and neither is capped by `max_accel` in
-  `printer.cfg`, so the last one wins: PETG-CF prints at 2500-3000 like PLA. Two possible
-  fixes: (1) in Klipper, replace `M204` with a macro that takes the lower of the requested
-  value and a cap the filament sets (e.g. the filament start G-code stores 2000 in a
-  variable, the macro clamps to it), which keeps per-feature accelerations; or (2) keep the
-  print preset's accelerations at or below the lowest filament ceiling (2000), which slows
-  every material.
+- (The per-filament acceleration question is settled: the limits were removed on
+  2026-12-06. See the top of this file.)

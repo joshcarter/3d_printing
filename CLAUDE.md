@@ -32,10 +32,16 @@
 - Config file is at `voron/printer.cfg`
 
 ## Klipper-side constraints
-- max_accel: 4000 (hard ceiling)
+- max_accel: 4000. This is only the startup value: `M204` and `SET_VELOCITY_LIMIT`
+  replace it with whatever they say, uncapped.
 - max_velocity: 300
 - max_z_velocity: 25, max_z_accel: 350
-- Per-filament accel via M204 (slicer commands it)
+- Acceleration comes from the print preset: PrusaSlicer sends `M204` at every feature
+  change. Keep print-preset accelerations at or below 4000.
+- There is no per-filament acceleration limit. Filaments used to send
+  `SET_VELOCITY_LIMIT ACCEL=...`, but the next `M204` replaced it before anything was
+  printed, so it was removed (2026-12-06). Slow and Structural (2000 while extruding,
+  1500 on external perimeters) are the presets for fibre-filled and nylon filaments.
 - Per-filament pressure advance via SET_PRESSURE_ADVANCE in filament start_gcode
 - PRINT_START accepts params: EXTRUDER, BED, CHAMBER, SOAK (minutes)
 - Extruder heater runs at `max_power: 1.0` (raised from 0.7 on purpose, for
@@ -46,15 +52,8 @@
   work with Klipper; the machine limits in the slicer are only for time
   estimates. Real limits live in `voron/printer.cfg`.
 - use_relative_e_distances = 1
-- Per-filament start_gcode sets SET_PRESSURE_ADVANCE and optionally SET_VELOCITY_LIMIT
+- Per-filament start_gcode sets SET_PRESSURE_ADVANCE
 - Max volumetric speed matters more than print speed for 0.6mm nozzle
-
-## Preferred filament accel ceilings (commanded via SET_VELOCITY_LIMIT)
-- PLA: 4000
-- PETG: 3000
-- PETG-CF: 2000
-- PET-CF: 2000
-- ABS/ASA: 3000
 
 ## Prusa XL (5 tool heads)
 - Nozzles get swapped around often. Currently: ObXidian 0.4mm on two tool
@@ -89,6 +88,5 @@
   Orca setting comes from), put the numbers in the YAML, record them under the
   variant's `calibration:` (`temp`, `flow`, `pa`, `max_flow`, `retraction`, each a
   date), then `uv run presetgen build`.
-- Pressure advance and the accel ceiling are the vars `pressure_advance` and
-  `max_accel` on a Voron filament; presetgen renders them as Klipper gcode for
-  PrusaSlicer and as Orca's native pressure advance.
+- Pressure advance is the var `pressure_advance` on a Voron filament; presetgen
+  renders it as Klipper gcode for PrusaSlicer and as Orca's native pressure advance.

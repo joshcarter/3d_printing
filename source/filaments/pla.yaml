@@ -11,7 +11,7 @@ PLA:
     cooling_slowdown_logic: consistent_surface
   printers:
     voron:
-      vars: {pressure_advance: 0.0325, max_accel: 4000}
+      vars: {pressure_advance: 0.0325}
       values:
         bed_temperature: 60
         disable_fan_first_layers: 1
