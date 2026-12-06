@@ -1,0 +1,188 @@
+# PrusaSlicer -> OrcaSlicer mapping, one direction. Developer-maintained; read by
+# orca_map.py, which checks every key against both option tables when it loads.
+#
+# Sections are PrusaSlicer preset kinds (`printer` becomes an Orca machine preset).
+# An entry maps PrusaSlicer `from` (one key, or several for a transform that needs
+# them all) to Orca `to` (one key, or several: the same value goes to each).
+# Optional:
+#   transform: a function in orca_map.TRANSFORMS, called with the `from` values in order
+#   values:    a lookup table for enum values (PrusaSlicer name -> Orca value)
+# A PrusaSlicer key that is not listed is not carried over (see the README for why).
+#
+# `vars` map a source var to an Orca key; `enable` names a bool that is 1 when the
+# var is set and 0 (with the key at 0) when it is not.
+
+filament:
+  # temperatures
+  - {from: temperature, to: nozzle_temperature}
+  - {from: first_layer_temperature, to: nozzle_temperature_initial_layer}
+  # PrusaSlicer has one bed temperature; Orca has one per plate type.
+  - from: bed_temperature
+    to: [cool_plate_temp, eng_plate_temp, hot_plate_temp, supertack_plate_temp,
+         textured_cool_plate_temp, textured_plate_temp]
+  - from: first_layer_bed_temperature
+    to: [cool_plate_temp_initial_layer, eng_plate_temp_initial_layer, hot_plate_temp_initial_layer,
+         supertack_plate_temp_initial_layer, textured_cool_plate_temp_initial_layer,
+         textured_plate_temp_initial_layer]
+  - {from: chamber_temperature, to: chamber_temperature}
+  - {from: chamber_minimal_temperature, to: chamber_minimal_temperature}
+  # The recommended range Orca warns outside of, and main seeds the temperature tower from.
+  - {from: [temperature, first_layer_temperature], to: nozzle_temperature_range_low, transform: range_low}
+  - {from: [temperature, first_layer_temperature], to: nozzle_temperature_range_high, transform: range_high}
+
+  # flow and material
+  - {from: extrusion_multiplier, to: filament_flow_ratio}
+  - {from: filament_max_volumetric_speed, to: filament_max_volumetric_speed}
+  - {from: filament_diameter, to: filament_diameter}
+  - {from: filament_density, to: filament_density}
+  - {from: filament_cost, to: filament_cost}
+  - {from: filament_type, to: filament_type}
+  - {from: filament_vendor, to: filament_vendor}
+  - {from: filament_colour, to: default_filament_colour}
+  - {from: filament_soluble, to: filament_soluble}
+  - {from: filament_notes, to: filament_notes}
+  # PrusaSlicer: percent the part shrinks (1% = 99mm measured); Orca: percent it keeps (99%).
+  - {from: filament_shrinkage_compensation_xy, to: filament_shrink, transform: complement_percent}
+  - {from: filament_shrinkage_compensation_z, to: filament_shrinkage_compensation_z, transform: complement_percent}
+
+  # cooling. The fan runs at min..max between the slowdown and fan layer times in both.
+  - {from: min_fan_speed, to: fan_min_speed}
+  - {from: max_fan_speed, to: fan_max_speed}
+  - {from: fan_below_layer_time, to: fan_cooling_layer_time}
+  - {from: slowdown_below_layer_time, to: slow_down_layer_time}
+  - {from: min_print_speed, to: slow_down_min_speed}
+  - {from: cooling, to: slow_down_for_layer_cooling}
+  # Orca's "Keep fan always on": the fan idles at fan_min_speed instead of 0.
+  - {from: fan_always_on, to: reduce_fan_stop_start_freq}
+  - {from: disable_fan_first_layers, to: close_fan_the_first_x_layers}
+  - {from: full_fan_speed_layer, to: full_fan_speed_layer}
+  # PrusaSlicer: a bridge fan speed plus four overhang bands (by overlap 0/25/50/75%).
+  # Orca: one speed for bridges and overhangs past one threshold. See orca_map.py.
+  - {from: [bridge_fan_speed, enable_dynamic_fan_speeds, overhang_fan_speed_0],
+     to: enable_overhang_bridge_fan, transform: overhang_fan_enabled}
+  - {from: [bridge_fan_speed, enable_dynamic_fan_speeds, overhang_fan_speed_0],
+     to: overhang_fan_speed, transform: overhang_fan_speed}
+  - {from: [bridge_fan_speed, enable_dynamic_fan_speeds, overhang_fan_speed_0, overhang_fan_speed_1,
+            overhang_fan_speed_2, overhang_fan_speed_3],
+     to: overhang_fan_threshold, transform: overhang_fan_threshold}
+
+  # retraction overrides (nil = use the machine's)
+  - {from: filament_retract_length, to: filament_retraction_length}
+  - {from: filament_retract_speed, to: filament_retraction_speed}
+  - {from: filament_deretract_speed, to: filament_deretraction_speed}
+  - {from: filament_retract_restart_extra, to: filament_retract_restart_extra}
+  - {from: filament_retract_before_travel, to: filament_retraction_minimum_travel}
+  - {from: filament_retract_layer_change, to: filament_retract_when_changing_layer}
+  - {from: filament_retract_lift, to: filament_z_hop}
+  - {from: filament_retract_lift_above, to: filament_retract_lift_above}
+  - {from: filament_retract_lift_below, to: filament_retract_lift_below}
+  - {from: filament_retract_before_wipe, to: filament_retract_before_wipe}
+  - {from: filament_wipe, to: filament_wipe}
+
+  # gcode
+  - {from: start_filament_gcode, to: filament_start_gcode}
+  - {from: end_filament_gcode, to: filament_end_gcode}
+
+  # single-extruder MMU / tool change (same keys, ported from PrusaSlicer)
+  - {from: filament_loading_speed, to: filament_loading_speed}
+  - {from: filament_loading_speed_start, to: filament_loading_speed_start}
+  - {from: filament_unloading_speed, to: filament_unloading_speed}
+  - {from: filament_unloading_speed_start, to: filament_unloading_speed_start}
+  - {from: filament_toolchange_delay, to: filament_toolchange_delay}
+  - {from: filament_cooling_moves, to: filament_cooling_moves}
+  - {from: filament_cooling_initial_speed, to: filament_cooling_initial_speed}
+  - {from: filament_cooling_final_speed, to: filament_cooling_final_speed}
+  - {from: filament_ramming_parameters, to: filament_ramming_parameters}
+  - {from: filament_minimal_purge_on_wipe_tower, to: filament_minimal_purge_on_wipe_tower}
+  - {from: filament_multitool_ramming, to: filament_multitool_ramming}
+  - {from: filament_multitool_ramming_volume, to: filament_multitool_ramming_volume}
+  - {from: filament_multitool_ramming_flow, to: filament_multitool_ramming_flow}
+  - {from: filament_stamping_loading_speed, to: filament_stamping_loading_speed}
+  - {from: filament_stamping_distance, to: filament_stamping_distance}
+
+printer:                        # PrusaSlicer printer -> Orca machine
+  # bed and build volume
+  - {from: bed_shape, to: printable_area}
+  - {from: max_print_height, to: printable_height}
+  - {from: bed_custom_model, to: bed_custom_model}
+  - {from: bed_custom_texture, to: bed_custom_texture}
+  - {from: z_offset, to: z_offset}
+  - {from: extruder_clearance_radius, to: extruder_clearance_radius}
+  # PrusaSlicer: nozzle tip to the X carriage rods; Orca: nozzle tip to the lower rod.
+  - {from: extruder_clearance_height, to: extruder_clearance_height_to_rod}
+
+  # firmware and output
+  - {from: printer_technology, to: printer_technology}
+  - {from: gcode_flavor, to: gcode_flavor}
+  - {from: use_relative_e_distances, to: use_relative_e_distances}
+  - {from: use_firmware_retraction, to: use_firmware_retraction}
+  - {from: single_extruder_multi_material, to: single_extruder_multi_material}
+  - {from: thumbnails, to: thumbnails}
+  - {from: thumbnails_format, to: thumbnails_format}
+  # PrusaSlicer "supports remaining times" (emit M73) is Orca's "disable M73", inverted.
+  - {from: remaining_times, to: disable_m73, transform: invert}
+  # Orca has no "ignore": it always uses the limits for the time estimate.
+  - from: machine_limits_usage
+    to: emit_machine_limits_to_gcode
+    values: {emit_to_gcode: true, time_estimate_only: false, ignore: false}
+  - {from: printer_notes, to: printer_notes}
+
+  # custom gcode
+  - {from: start_gcode, to: machine_start_gcode}
+  - {from: end_gcode, to: machine_end_gcode}
+  - {from: before_layer_gcode, to: before_layer_change_gcode}
+  - {from: layer_gcode, to: layer_change_gcode}
+  - {from: toolchange_gcode, to: change_filament_gcode}
+  - {from: between_objects_gcode, to: printing_by_object_gcode}
+  - {from: pause_print_gcode, to: machine_pause_gcode}
+  - {from: template_custom_gcode, to: template_custom_gcode}
+
+  # machine limits (M201/M203/M204/M205)
+  - {from: machine_max_acceleration_extruding, to: machine_max_acceleration_extruding}
+  - {from: machine_max_acceleration_retracting, to: machine_max_acceleration_retracting}
+  - {from: machine_max_acceleration_travel, to: machine_max_acceleration_travel}
+  - {from: machine_max_acceleration_x, to: machine_max_acceleration_x}
+  - {from: machine_max_acceleration_y, to: machine_max_acceleration_y}
+  - {from: machine_max_acceleration_z, to: machine_max_acceleration_z}
+  - {from: machine_max_acceleration_e, to: machine_max_acceleration_e}
+  - {from: machine_max_feedrate_x, to: machine_max_speed_x}
+  - {from: machine_max_feedrate_y, to: machine_max_speed_y}
+  - {from: machine_max_feedrate_z, to: machine_max_speed_z}
+  - {from: machine_max_feedrate_e, to: machine_max_speed_e}
+  - {from: machine_max_jerk_x, to: machine_max_jerk_x}
+  - {from: machine_max_jerk_y, to: machine_max_jerk_y}
+  - {from: machine_max_jerk_z, to: machine_max_jerk_z}
+  - {from: machine_max_jerk_e, to: machine_max_jerk_e}
+  - {from: machine_max_junction_deviation, to: machine_max_junction_deviation}
+  - {from: machine_min_extruding_rate, to: machine_min_extruding_rate}
+  - {from: machine_min_travel_rate, to: machine_min_travel_rate}
+
+  # extruder
+  - {from: nozzle_diameter, to: nozzle_diameter}
+  - {from: min_layer_height, to: min_layer_height}
+  - {from: max_layer_height, to: max_layer_height}
+  - {from: extruder_offset, to: extruder_offset}
+  - {from: retract_length, to: retraction_length}
+  - {from: retract_speed, to: retraction_speed}
+  - {from: deretract_speed, to: deretraction_speed}
+  - {from: retract_restart_extra, to: retract_restart_extra}
+  - {from: retract_before_travel, to: retraction_minimum_travel}
+  - {from: retract_layer_change, to: retract_when_changing_layer}
+  - {from: retract_lift, to: z_hop}
+  - {from: retract_lift_above, to: retract_lift_above}
+  - {from: retract_lift_below, to: retract_lift_below}
+  - {from: retract_before_wipe, to: retract_before_wipe}
+  - {from: wipe, to: wipe}
+  - {from: retract_length_toolchange, to: retract_length_toolchange}
+  - {from: retract_restart_extra_toolchange, to: retract_restart_extra_toolchange}
+
+  # single-extruder MMU (same keys, ported from PrusaSlicer)
+  - {from: cooling_tube_retraction, to: cooling_tube_retraction}
+  - {from: cooling_tube_length, to: cooling_tube_length}
+  - {from: parking_pos_retraction, to: parking_pos_retraction}
+  - {from: extra_loading_move, to: extra_loading_move}
+  - {from: high_current_on_filament_swap, to: high_current_on_filament_swap}
+
+vars:
+  filament:
+    - {var: pressure_advance, to: pressure_advance, enable: enable_pressure_advance}

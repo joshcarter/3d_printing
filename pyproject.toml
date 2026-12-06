@@ -1,0 +1,25 @@
+[project]
+name = "presetgen"
+version = "0.1.0"
+description = "Compile hand-maintained YAML slicer settings into PrusaSlicer and OrcaSlicer presets"
+requires-python = ">=3.12"
+dependencies = ["ruamel.yaml>=0.18"]
+
+[project.scripts]
+presetgen = "presetgen.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["presetgen"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slicer: runs the real PrusaSlicer CLI (skipped when it is not available)",
+]

@@ -9,3 +9,7 @@ prusaslicer3_settings/snapshots
 prusaslicer3_settings/shared_runtime
 prusaslicer3_settings/backup_projects
 prusaslicer3_settings/*.lock
+.cache
+.venv
+__pycache__
+.pytest_cache
