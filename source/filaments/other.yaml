@@ -1,0 +1,150 @@
+# Other filaments: PC, PC-ABS, PC-CF, PP+GF30, Evolv (PVB).
+# Imported from the existing presets with their values unchanged; no calibration
+# is recorded yet.
+
+PC:
+  values:
+    bed_temperature: 105
+    bridge_fan_speed: 30
+    filament_colour: '#8000FF'
+    filament_cost: 35
+    filament_density: 1.2
+    filament_max_volumetric_speed: 6
+    filament_vendor: (Unknown)
+    first_layer_temperature: 285
+    slowdown_below_layer_time: 20
+    start_filament_gcode: M900 K{if printer_notes=~/.*PRINTER_HAS_BOWDEN.*/}200{elsif nozzle_diameter[0]==0.6}18{else}30{endif} ; Filament gcode
+    temperature: 285
+  printers:
+    mk3:
+      base: E3D PC-ABS
+      variants:
+        all: {}
+
+PC-ABS:
+  values:
+    bed_temperature: 105
+    bridge_fan_speed: 30
+    disable_fan_first_layers: 4
+    end_filament_gcode: ''
+    fan_below_layer_time: 30
+    filament_colour: '#DEE0E6'
+    filament_cooling_final_speed: 2
+    filament_cooling_initial_speed: 3
+    filament_cooling_moves: 1
+    filament_cost: 84
+    filament_density: 1.17
+    filament_loading_speed: 14
+    filament_loading_speed_start: 19
+    filament_minimal_purge_on_wipe_tower: 0
+    filament_ramming_parameters: 120 100 5.70968 6.03226 7 8.25806 9 9.19355 9.3871 9.77419 10.129 10.3226 10.4516 10.5161| 0.05 5.69677 0.45 6.15484 0.95 8.76774 1.45 9.20323 1.95 9.95806 2.45 10.3871 2.95 10.5677 3.45 7.6 3.95 7.6 4.45 7.6 4.95 7.6
+    filament_spool_weight: 201
+    filament_type: PC-ABS
+    filament_unloading_speed: 20
+    filament_vendor: Prusa Polymers
+    first_layer_bed_temperature: 105
+    first_layer_temperature: 275
+    max_fan_speed: 20
+    min_fan_speed: 20
+    min_print_speed: 15
+    slowdown_below_layer_time: 20
+    start_filament_gcode: ''
+    temperature: 275
+  printers:
+    mk3:
+      variants:
+        all: {}
+
+PC-CF:
+  values:
+    bed_temperature: 100
+    bridge_fan_speed: 30
+    filament_colour: '#3A80CA'
+    filament_cost: 50
+    filament_density: 1.2
+    filament_vendor: (Unknown)
+    first_layer_temperature: 275
+    slowdown_below_layer_time: 20
+    start_filament_gcode: M900 K{if printer_notes=~/.*PRINTER_HAS_BOWDEN.*/}200{elsif nozzle_diameter[0]==0.6}18{else}30{endif} ; Filament gcode
+    temperature: 275
+  printers:
+    mk3:
+      base: E3D PC-ABS
+      variants:
+        all: {}
+
+PP+GF30:
+  values:
+    bed_temperature: 85
+    bridge_fan_speed: 60
+    enable_dynamic_fan_speeds: true
+    fan_always_on: true
+    fan_below_layer_time: 90
+    filament_colour: '#FFF2EC'
+    filament_cost: 48
+    filament_density: 1.12
+    filament_deretract_speed: 20
+    filament_max_volumetric_speed: 11
+    filament_ramming_parameters: 120 100 5.70968 6.03226 7 8.25806 9 9.19355 9.3871 9.77419 10.129 10.3226 10.4516 10.5161| 0.05 5.69677 0.45 6.15484 0.95 8.76774 1.45 9.20323 1.95 9.95806 2.45 10.3871 2.95 10.5677 3.45 7.6 3.95 7.6 4.45 7.6 4.95 7.6
+    filament_retract_speed: 20
+    filament_type: PP
+    filament_vendor: Prusa Polymers
+    first_layer_bed_temperature: 85
+    first_layer_temperature: 265
+    max_fan_speed: 40
+    min_fan_speed: 20
+    min_print_speed: 15
+    overhang_fan_speed_0: 50
+    overhang_fan_speed_1: 40
+    overhang_fan_speed_2: 20
+    overhang_fan_speed_3: 10
+    slowdown_below_layer_time: 30
+    # NOTE: Marlin M900 on the (Klipper) Voron; no pressure advance or accel line.
+    start_filament_gcode: |
+      M900 K0.02 ; Filament gcode LA 1.5
+    temperature: 265
+  printers:
+    voron:
+      orca:
+        values:
+          # Same as start_filament_gcode (no max_accel var for the Orca default).
+          filament_start_gcode: |
+            M900 K0.02 ; Filament gcode LA 1.5
+      variants:
+        all: {}
+
+Evolv:
+  values:
+    bed_temperature: 80
+    cooling_perimeter_transition_distance: 0
+    cooling_slowdown_logic: uniform_cooling
+    filament_cooling_final_speed: 50
+    filament_cooling_moves: 5
+    filament_cost: 200
+    filament_infill_max_crossing_speed: 0
+    filament_load_time: 15
+    filament_loading_speed: 14
+    filament_loading_speed_start: 19
+    filament_max_volumetric_speed: 3
+    filament_minimal_purge_on_wipe_tower: 50
+    filament_purge_multiplier: 100%
+    filament_ramming_parameters: 120 110 5.32258 5.45161 5.67742 6 6.48387 7.12903 7.90323 8.70968 9.3871 9.83871 10.0968 10.2258| 0.05 5.30967 0.45 5.50967 0.95 6.1871 1.45 7.39677 1.95 9.05484 2.45 10 2.95 10.3098 3.45 13.0839 3.95 7.6 4.45 7.6 4.95 7.6
+    filament_stamping_distance: 0
+    filament_stamping_loading_speed: 20
+    filament_type: PVB
+    filament_unload_time: 12
+    filament_unloading_speed: 20
+    first_layer_bed_temperature: 80
+    start_filament_gcode: |-
+      M900 K{if nozzle_diameter[0]==0.4}0.04{elsif nozzle_diameter[0]==0.25}0.1{elsif nozzle_diameter[0]==0.3}0.06{elsif nozzle_diameter[0]==0.35}0.05{elsif nozzle_diameter[0]==0.5}0.03{elsif nozzle_diameter[0]==0.6}0.02{elsif nozzle_diameter[0]==0.8}0.01{else}0{endif} ; Filament gcode
+
+      {if printer_notes=~/.*(MK4IS|XLIS).*/}
+      M572 S{if nozzle_diameter[0]==0.4}0.02{elsif nozzle_diameter[0]==0.5}0.018{elsif nozzle_diameter[0]==0.6}0.012{elsif nozzle_diameter[0]==0.8}0.01{elsif nozzle_diameter[0]==0.25}0.09{elsif nozzle_diameter[0]==0.3}0.065{else}0{endif} ; Filament gcode
+      {endif}
+
+      M142 S40 ; set heatbreak target temp
+  printers:
+    xl:
+      base: Verbatim BVOH @XL
+      variants:
+        all: {}

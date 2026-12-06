@@ -1,5 +1,21 @@
 # PrusaSlicer configs for Voron 2.4 350
 
+## Presets are generated (presetgen)
+- The source of truth for Voron, XL and Mk3 presets is the YAML under `source/`
+  (`printers/`, `filaments/`, `prints/`). See `README.md` for the format.
+- Do not hand-edit the generated files: `prusaslicer_settings/{filament,print,printer}/*.ini`
+  for those printers, and the Voron presets under `orcaslicer_presets/user/default/`.
+  Edit the YAML, then `uv run presetgen diff` (what would change) and
+  `uv run presetgen build`. `uv run presetgen explain NAME [KEY]` shows which
+  layer a value comes from.
+- `build` refuses to overwrite a preset a slicer has changed since the last build;
+  it reports the changed keys so they can be copied into the YAML first.
+- PrusaSlicer values are the truth; Orca presets are derived from them (Voron only).
+- XL and Mk3 presets derive from Prusa's system presets (`base:`), resolved from
+  `prusaslicer_settings/vendor/PrusaResearch.ini` at build time.
+- Unmanaged (left alone by presetgen): Taz, Sidekick and Elegoo presets, physical
+  printers, and the XL presets in Orca.
+
 ## Printer
 - Voron 2.4 350mm, Klipper firmware, BTT Octopus V1
 - Stealthburner + G2E extruder + Rapido 2 HF hotend (PT1000, max_temp 350)
@@ -20,7 +36,9 @@
   calibration is the heater, not the filament.
 
 ## PrusaSlicer conventions for this setup
-- machine_limits_usage = emit_to_gcode (not ignore)
+- machine_limits_usage = time_estimate_only. Emitting limits to gcode does not
+  work with Klipper; the machine limits in the slicer are only for time
+  estimates. Real limits live in `voron/printer.cfg`.
 - use_relative_e_distances = 1
 - Per-filament start_gcode sets SET_PRESSURE_ADVANCE and optionally SET_VELOCITY_LIMIT
 - Max volumetric speed matters more than print speed for 0.6mm nozzle
@@ -54,11 +72,14 @@
 ## Calibration
 - OrcaSlicer is used for calibration tests; PrusaSlicer lacks them. Presets are
   in `orcaslicer_presets/` (symlinked to ~/Library/Application Support/OrcaSlicer).
-- Keep an Orca profile alongside the PrusaSlicer one for anything being
-  calibrated, then hand-copy results back.
+- Every Voron filament in `source/` gets a matching Orca preset from presetgen, so
+  there is no separate Orca profile to create or keep in sync.
 - Order: temp tower, flow ratio, pressure advance, max flowrate, retraction.
-- Orca -> PrusaSlicer mappings are 1:1 except two: Orca's native
-  `pressure_advance` becomes `SET_PRESSURE_ADVANCE ADVANCE=` in
-  `start_filament_gcode`, and Orca's single `overhang_fan_speed` +
-  `overhang_fan_threshold` has to be spread across PrusaSlicer's four
-  `overhang_fan_speed_0..3` bands by hand.
+- Getting results back: save the preset in Orca, run
+  `uv run presetgen diff --target orca` (it names the YAML key or var each changed
+  Orca setting comes from), put the numbers in the YAML, record them under the
+  variant's `calibration:` (`temp`, `flow`, `pa`, `max_flow`, `retraction`, each a
+  date), then `uv run presetgen build`.
+- Pressure advance and the accel ceiling are the vars `pressure_advance` and
+  `max_accel` on a Voron filament; presetgen renders them as Klipper gcode for
+  PrusaSlicer and as Orca's native pressure advance.

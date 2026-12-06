@@ -1,0 +1,376 @@
+# PETG and PET filaments: PETG, PETG-CF, PET-CF, PETG-PLA.
+# Imported from the existing presets with their values unchanged; no calibration
+# is recorded yet.
+
+PETG:
+  printers:
+    voron:
+      vars: {pressure_advance: 0.05, max_accel: 3000}
+      values:
+        bed_temperature: 85
+        bridge_fan_speed: 85
+        enable_dynamic_fan_speeds: true
+        extrusion_multiplier: 0.98
+        fan_always_on: true
+        fan_below_layer_time: 20
+        filament_colour: '#FF8000'
+        filament_cooling_final_speed: 2
+        filament_cooling_initial_speed: 3
+        filament_cooling_moves: 1
+        filament_cost: 25
+        filament_density: 1.27
+        filament_loading_speed: 14
+        filament_loading_speed_start: 19
+        filament_minimal_purge_on_wipe_tower: 0
+        filament_ramming_parameters: 130 120 2.70968 2.93548 3.32258 3.83871 4.58065 5.54839 6.51613 7.35484 7.93548 8.16129| 0.05 2.66451 0.45 3.05805 0.95 4.05807 1.45 5.97742 1.95 7.69999 2.45 8.1936 2.95 11.342 3.45 11.4065 3.95 7.6 4.45 7.6 4.95 7.6
+        filament_spool_weight: 201
+        filament_type: PETG
+        filament_unloading_speed: 20
+        filament_vendor: Prusa Polymers
+        first_layer_bed_temperature: 85
+        first_layer_temperature: 245
+        full_fan_speed_layer: 5
+        max_fan_speed: 50
+        min_fan_speed: 20
+        overhang_fan_speed_0: 85
+        overhang_fan_speed_1: 85
+        overhang_fan_speed_2: 55
+        overhang_fan_speed_3: 35
+        slowdown_below_layer_time: 15
+        temperature: 250
+      variants:
+        '0.4':
+          values:
+            filament_max_volumetric_speed: 9
+            filament_retract_length: 1
+        '0.6':
+          values:
+            filament_max_volumetric_speed: 12
+    xl:
+      base: Prusament PETG @XL
+      values:
+        bed_temperature: 85
+        cooling_perimeter_transition_distance: 0
+        cooling_slowdown_logic: uniform_cooling
+        extrusion_multiplier: 0.95
+        filament_cost: 36.29
+        filament_infill_max_crossing_speed: 0
+        filament_max_volumetric_speed: 9.5
+        filament_minimal_purge_on_wipe_tower: 50
+        filament_spool_weight: 193
+        filament_unloading_speed: 100
+        first_layer_bed_temperature: 85
+        first_layer_temperature: 240
+        start_filament_gcode: |-
+          M900 K{if nozzle_diameter[filament_extruder_id]==0.4}0.07{elsif nozzle_diameter[filament_extruder_id]==0.25}0.12{elsif nozzle_diameter[filament_extruder_id]==0.3}0.09{elsif nozzle_diameter[filament_extruder_id]==0.35}0.08{elsif nozzle_diameter[filament_extruder_id]==0.6}0.04{elsif nozzle_diameter[filament_extruder_id]==0.5}0.05{elsif nozzle_diameter[filament_extruder_id]==0.8}0.02{else}0{endif} ; Filament gcode
+
+          {if printer_notes=~/.*(MK4IS|XLIS).*/}
+          M572 S{if nozzle_diameter[filament_extruder_id]==0.4}0.055{elsif nozzle_diameter[filament_extruder_id]==0.5}0.042{elsif nozzle_diameter[filament_extruder_id]==0.6}0.032{elsif nozzle_diameter[filament_extruder_id]==0.8}0.018{elsif nozzle_diameter[filament_extruder_id]==0.25}0.18{elsif nozzle_diameter[filament_extruder_id]==0.3}0.1{else}0{endif} ; Filament gcode
+          {endif}
+
+          M142 S36 ; set heatbreak target temp
+      variants:
+        all: {}
+    mk3:
+      values:
+        bridge_fan_speed: 66
+        disable_fan_first_layers: 2
+        filament_retract_length: 1.5
+        filament_retract_lift: 0.8
+        max_fan_speed: 90
+      variants:
+        all:
+          base: Generic PET
+          values:
+            bed_temperature: 85
+            extrusion_multiplier: 0.97
+            filament_cost: 25
+            filament_vendor: (Unknown)
+            full_fan_speed_layer: 3
+            min_fan_speed: 60
+            slowdown_below_layer_time: 20
+            start_filament_gcode: |-
+              M900 K{if printer_notes=~/.*PRINTER_MODEL_MINI.*/ and nozzle_diameter[0]==0.6}0.12{elsif printer_notes=~/.*PRINTER_MODEL_MINI.*/ and nozzle_diameter[0]==0.8}0.06{elsif printer_notes=~/.*PRINTER_MODEL_MINI.*/}0.2{elsif nozzle_diameter[0]==0.8}0.02{elsif nozzle_diameter[0]==0.6}0.04{else}0.08{endif} ; Filament gcode LA 1.5
+              {if printer_notes=~/.*PRINTER_MODEL_MINI.*/};{elsif printer_notes=~/.*PRINTER_HAS_BOWDEN.*/}M900 K200{elsif nozzle_diameter[0]==0.6}M900 K24{elsif nozzle_diameter[0]==0.8};{else}M900 K45{endif} ; Filament gcode LA 1.0
+            temperature: 245
+        '0.6':
+          base: Prusament PETG @0.6 nozzle
+          values:
+            end_filament_gcode: ''
+            filament_deretract_speed: 10
+            filament_retract_restart_extra: 0.1
+            filament_retract_speed: 20
+            filament_spool_weight: 201
+            first_layer_temperature: 250
+            min_fan_speed: 50
+            slowdown_below_layer_time: 30
+            start_filament_gcode: ''
+            temperature: 250
+
+PETG-CF:
+  values:
+    bed_temperature: 85
+  printers:
+    voron:
+      vars: {pressure_advance: 0.045, max_accel: 2000}
+      values:
+        bridge_fan_speed: 85
+        enable_dynamic_fan_speeds: true
+        extrusion_multiplier: 0.95
+        fan_always_on: true
+        fan_below_layer_time: 20
+        filament_abrasive: true
+        filament_colour: '#FF8000'
+        filament_cooling_final_speed: 2
+        filament_cooling_initial_speed: 3
+        filament_cooling_moves: 1
+        filament_cost: 40
+        filament_density: 1.27
+        filament_loading_speed: 14
+        filament_loading_speed_start: 19
+        filament_minimal_purge_on_wipe_tower: 0
+        filament_ramming_parameters: 130 120 2.70968 2.93548 3.32258 3.83871 4.58065 5.54839 6.51613 7.35484 7.93548 8.16129| 0.05 2.66451 0.45 3.05805 0.95 4.05807 1.45 5.97742 1.95 7.69999 2.45 8.1936 2.95 11.342 3.45 11.4065 3.95 7.6 4.45 7.6 4.95 7.6
+        filament_spool_weight: 201
+        filament_type: PETG-CF
+        filament_unloading_speed: 20
+        filament_vendor: Prusa Polymers
+        first_layer_bed_temperature: 85
+        full_fan_speed_layer: 5
+        max_fan_speed: 50
+        min_fan_speed: 20
+        overhang_fan_speed_0: 85
+        overhang_fan_speed_1: 85
+        overhang_fan_speed_2: 55
+        overhang_fan_speed_3: 35
+        slowdown_below_layer_time: 15
+      variants:
+        '0.4':
+          values:
+            filament_max_volumetric_speed: 9
+            first_layer_temperature: 250
+            temperature: 255
+        '0.6':
+          values:
+            filament_max_volumetric_speed: 12
+            first_layer_temperature: 255
+            temperature: 260
+    xl:
+      base: Prusament PETG Carbon Fiber @XL
+      # NOTE: filament_type is PETG (from the base) and filament_abrasive is false.
+      values:
+        cooling_perimeter_transition_distance: 0
+        cooling_slowdown_logic: uniform_cooling
+        extrusion_multiplier: 0.95
+        filament_abrasive: false
+        filament_cost: 50
+        filament_infill_max_crossing_speed: 0
+        filament_max_volumetric_speed: 8
+        filament_minimal_purge_on_wipe_tower: 50
+        filament_spool_weight: 193
+        filament_unloading_speed: 100
+        first_layer_bed_temperature: 85
+        start_filament_gcode: |-
+          M900 K{if nozzle_diameter[filament_extruder_id]==0.4}0.07{elsif nozzle_diameter[filament_extruder_id]==0.25}0.12{elsif nozzle_diameter[filament_extruder_id]==0.3}0.09{elsif nozzle_diameter[filament_extruder_id]==0.35}0.08{elsif nozzle_diameter[filament_extruder_id]==0.6}0.04{elsif nozzle_diameter[filament_extruder_id]==0.5}0.05{elsif nozzle_diameter[filament_extruder_id]==0.8}0.02{else}0{endif} ; Filament gcode
+
+          {if printer_notes=~/.*(MK4IS|XLIS).*/}
+          M572 S{if nozzle_diameter[filament_extruder_id]==0.4}0.055{elsif nozzle_diameter[filament_extruder_id]==0.5}0.042{elsif nozzle_diameter[filament_extruder_id]==0.6}0.032{elsif nozzle_diameter[filament_extruder_id]==0.8}0.018{elsif nozzle_diameter[filament_extruder_id]==0.25}0.18{elsif nozzle_diameter[filament_extruder_id]==0.3}0.1{else}0{endif} ; Filament gcode
+          {endif}
+
+          M142 S36 ; set heatbreak target temp
+      variants:
+        all: {}
+    mk3:
+      base: Generic PET
+      # NOTE: filament_type is PETG and filament_abrasive false; CLAUDE.md says the Mk3 has no abrasive-safe nozzle.
+      values:
+        bridge_fan_speed: 75
+        filament_cost: 70
+        filament_vendor: (Unknown)
+        full_fan_speed_layer: 0
+        max_fan_speed: 75
+        slowdown_below_layer_time: 30
+      variants:
+        all:
+          notes: |-
+            List of manufacturers tested with standard PET print settings:
+
+            E3D Edge
+            Fillamentum CPE GH100
+            Plasty Mladec PETG
+          values:
+            filament_retract_length: 1.5
+            filament_retract_lift: 0.8
+            first_layer_temperature: 260
+            start_filament_gcode: |-
+              M900 K{if printer_notes=~/.*PRINTER_MODEL_MINI.*/ and nozzle_diameter[0]==0.6}0.12{elsif printer_notes=~/.*PRINTER_MODEL_MINI.*/ and nozzle_diameter[0]==0.8}0.06{elsif printer_notes=~/.*PRINTER_MODEL_MINI.*/}0.2{elsif nozzle_diameter[0]==0.8}0.02{elsif nozzle_diameter[0]==0.6}0.04{else}0.08{endif} ; Filament gcode LA 1.5
+              {if printer_notes=~/.*PRINTER_MODEL_MINI.*/};{elsif printer_notes=~/.*PRINTER_HAS_BOWDEN.*/}M900 K200{elsif nozzle_diameter[0]==0.6}M900 K24{elsif nozzle_diameter[0]==0.8};{else}M900 K45{endif} ; Filament gcode LA 1.0
+            temperature: 260
+        '0.6':
+          values:
+            end_filament_gcode: ''
+            extrusion_multiplier: 0.9
+            filament_max_volumetric_speed: 7
+            filament_retract_length: 2
+            filament_retract_lift: 1
+            first_layer_temperature: 265
+            start_filament_gcode: ''
+            temperature: 265
+
+PET-CF:
+  values:
+    bed_temperature: 80
+    bridge_fan_speed: 25
+    cooling_slowdown_logic: consistent_surface
+    enable_dynamic_fan_speeds: true
+    end_filament_gcode: ''
+    fan_below_layer_time: 20
+    filament_abrasive: true
+    filament_colour: '#404040'
+    filament_cost: 50
+    filament_density: 1.3
+    filament_spool_weight: 201
+    filament_type: PET-CF
+    filament_vendor: Siraya Tech
+    first_layer_bed_temperature: 80
+    full_fan_speed_layer: 5
+    # NOTE: fan is on (max 10%, bridges 25%) on Voron and XL; CLAUDE.md says fan off for PET-CF.
+    max_fan_speed: 10
+    min_fan_speed: 0
+    min_print_speed: 15
+    overhang_fan_speed_0: 20
+    overhang_fan_speed_1: 10
+    slowdown_below_layer_time: 20
+  orca:
+    values:
+      # Vendor nozzle range (CLAUDE.md); Orca warns outside it and seeds the temp tower from it.
+      nozzle_temperature_range_low: 280
+      nozzle_temperature_range_high: 320
+  printers:
+    voron:
+      vars: {max_accel: 2000}
+      values:
+        filament_cooling_final_speed: 2
+        filament_cooling_initial_speed: 3
+        filament_cooling_moves: 1
+        filament_loading_speed: 14
+        filament_loading_speed_start: 19
+        filament_minimal_purge_on_wipe_tower: 0
+        filament_ramming_parameters: 130 120 2.70968 2.93548 3.32258 3.83871 4.58065 5.54839 6.51613 7.35484 7.93548 8.16129| 0.05 2.66451 0.45 3.05805 0.95 4.05807 1.45 5.97742 1.95 7.69999 2.45 8.1936 2.95 11.342 3.45 11.4065 3.95 7.6 4.45 7.6 4.95 7.6
+        filament_unloading_speed: 20
+        first_layer_temperature: 305
+        temperature: 305
+      variants:
+        '0.4':
+          notes: |-
+            Siraya Tech Fibreheart PET-CF.
+
+            Vendor spec (TDS): density 1.3 g/cm3, nozzle 280-320C, bed 60-80C, cooling fan OFF, print speed 30-120 mm/s, max volumetric 20 mm3/s at 320C, retraction 1-3mm at 1800-3600 mm/min. Requires hardened steel or better nozzle -- Voron has a Diamondback 0.4mm.
+
+            UNCALIBRATED placeholders, pending OrcaSlicer tests: extrusion_multiplier (1.0), filament_max_volumetric_speed (10), pressure advance (0.04 in start gcode), retraction (printer default). Calibrate in this order: temp tower, flow ratio, PA, max flowrate, retraction.
+
+            Note the 20 mm3/s vendor figure assumes a large nozzle; expect 10-14 through a 0.4mm.
+          vars: {pressure_advance: 0.04}
+          values:
+            filament_max_volumetric_speed: 10
+        '0.6':
+          notes: |-
+            Siraya Tech Fibreheart PET-CF, 0.6mm nozzle.
+
+            Vendor spec (TDS): density 1.3 g/cm3, nozzle 280-320C, bed 60-80C, cooling fan OFF, print speed 30-120 mm/s, max volumetric 20 mm3/s at 320C, retraction 1-3mm at 1800-3600 mm/min. Requires hardened steel or better nozzle -- Voron has a Diamondback 0.6mm.
+
+            CALIBRATED in OrcaSlicer 2026-09-05: nozzle temperature 305C, extrusion multiplier 1.0.
+
+            STILL UNCALIBRATED: filament_max_volumetric_speed (16 is a seed, not a measurement), pressure advance (0.04, set in start_filament_gcode), retraction (printer default, 0.8mm @ 40mm/s). Remaining order: PA, max flowrate, retraction.
+
+            The 20 mm3/s vendor figure assumes a large nozzle. The 0.4mm profile sits at 10, and extruder heater max_power is now 1.0 (was 0.7), so a temp sag at high flow should no longer be the heater. Expect the real figure in 14-20.
+
+            Orca counterpart: 'PET-CF @Voron 0.6mm'.
+          # NOTE: pressure advance here is 0.01; the 0.4mm variant has 0.04.
+          vars: {pressure_advance: 0.01}
+          values:
+            filament_max_volumetric_speed: 16
+    xl:
+      notes: |-
+        Siraya Tech Fibreheart PET-CF, Prusa XL, 0.4mm nozzle.
+
+        ABRASIVE: assign only to an ObXidian tool head. The brass heads will be destroyed.
+
+        Vendor spec (TDS): density 1.3 g/cm3, nozzle 280-320C, bed 60-80C, cooling fan OFF, print speed 30-120 mm/s, max volumetric 20 mm3/s at 320C, retraction 1-3mm at 1800-3600 mm/min.
+
+        Derived from 'PET-CF @Voron 0.6mm' (fan, cooling, density) with XL tool-change/ramming/retraction settings from 'PETG-CF @XL'. The XL hotend tops out at 285-290C, the bottom of the vendor range and well below the 305C calibrated on the Voron, so expect weaker layer bonding and lower flow than the Voron. Temperature is set at 290C; if the firmware clamps it, drop to 285C.
+
+        UNCALIBRATED on the XL: extrusion_multiplier (1.0), filament_max_volumetric_speed (8, conservative for 0.4mm at 290C), pressure advance (M572 values from PETG-CF @XL), retraction (0.8mm from PETG-CF @XL). Heatbreak target is M142 S36 (PETG value) rather than Prusa's S45 for PC/PA, since PET softens at a similar temperature to PETG.
+      values:
+        filament_cooling_final_speed: 2.5
+        filament_cooling_initial_speed: 5
+        filament_cooling_moves: 3
+        filament_load_time: 10.5
+        filament_loading_speed: 10
+        filament_loading_speed_start: 50
+        filament_max_volumetric_speed: 8
+        filament_minimal_purge_on_wipe_tower: 50
+        filament_multitool_ramming: true
+        filament_multitool_ramming_flow: 40
+        filament_ramming_parameters: 250 100 42.4194 42.4194 42.4194 42.4194 42.4194| 0.05 42.4387 0.45 42.4387 0.95 42.4387 1.45 42.4387 1.95 42.4387 2.45 42.4387 2.95 42.4387 3.45 42.4387 3.95 42.4387 4.45 42.4387 4.95 42.4387
+        filament_retract_before_wipe: 20%
+        filament_retract_length: 0.8
+        filament_retract_length_toolchange: 20
+        filament_retract_lift: 0.15
+        filament_stamping_distance: 45
+        filament_stamping_loading_speed: 26.5
+        filament_travel_max_lift: 1.5
+        filament_travel_ramping_lift: true
+        filament_travel_slope: 1
+        filament_unload_time: 8.5
+        filament_unloading_speed: 100
+        filament_wipe: true
+        first_layer_temperature: 290
+        idle_temperature: 150
+        start_filament_gcode: |-
+          M900 K{if nozzle_diameter[filament_extruder_id]==0.4}0.07{elsif nozzle_diameter[filament_extruder_id]==0.25}0.12{elsif nozzle_diameter[filament_extruder_id]==0.3}0.09{elsif nozzle_diameter[filament_extruder_id]==0.35}0.08{elsif nozzle_diameter[filament_extruder_id]==0.6}0.04{elsif nozzle_diameter[filament_extruder_id]==0.5}0.05{elsif nozzle_diameter[filament_extruder_id]==0.8}0.02{else}0{endif} ; Filament gcode
+
+          {if printer_notes=~/.*(MK4IS|XLIS).*/}
+          M572 S{if nozzle_diameter[filament_extruder_id]==0.4}0.055{elsif nozzle_diameter[filament_extruder_id]==0.5}0.042{elsif nozzle_diameter[filament_extruder_id]==0.6}0.032{elsif nozzle_diameter[filament_extruder_id]==0.8}0.018{elsif nozzle_diameter[filament_extruder_id]==0.25}0.18{elsif nozzle_diameter[filament_extruder_id]==0.3}0.1{else}0{endif} ; Filament gcode
+          {endif}
+
+          M142 S36 ; set heatbreak target temp
+        temperature: 290
+      variants:
+        all: {}
+
+PETG-PLA:
+  values:
+    cooling_perimeter_transition_distance: 0
+    cooling_slowdown_logic: uniform_cooling
+    filament_cooling_final_speed: 1
+    filament_cooling_initial_speed: 2
+    filament_cooling_moves: 1
+    filament_cost: 36.29
+    filament_infill_max_crossing_speed: 0
+    filament_load_time: 15
+    filament_loading_speed: 14
+    filament_loading_speed_start: 19
+    filament_max_volumetric_speed: 9.5
+    filament_minimal_purge_on_wipe_tower: 100
+    filament_ramming_parameters: 120 140 4.70968 4.74194 4.77419 4.80645 4.83871 4.87097 4.90323 5 5.25806 5.67742 6.29032 7.06452 7.83871 8.3871| 0.05 4.72901 0.45 4.73545 0.95 4.83226 1.45 4.88067 1.95 5.05483 2.45 5.93553 2.95 7.53556 3.45 8.6323 3.95 7.6 4.45 7.6 4.95 7.6
+    filament_spool_weight: 193
+    filament_stamping_distance: 0
+    filament_stamping_loading_speed: 20
+    filament_unload_time: 12
+    filament_unloading_speed: 20
+    filament_unloading_speed_start: 120
+    first_layer_temperature: 245
+    slowdown_below_layer_time: 30
+    start_filament_gcode: |-
+      M900 K{if nozzle_diameter[0]==0.4}0.07{elsif nozzle_diameter[0]==0.25}0.12{elsif nozzle_diameter[0]==0.3}0.09{elsif nozzle_diameter[0]==0.35}0.08{elsif nozzle_diameter[0]==0.6}0.04{elsif nozzle_diameter[0]==0.5}0.05{elsif nozzle_diameter[0]==0.8}0.02{else}0{endif} ; Filament gcode
+
+      {if printer_notes=~/.*(MK4IS|XLIS).*/}
+      M572 S{if nozzle_diameter[0]==0.4}0.055{elsif nozzle_diameter[0]==0.5}0.042{elsif nozzle_diameter[0]==0.6}0.032{elsif nozzle_diameter[0]==0.8}0.018{elsif nozzle_diameter[0]==0.25}0.18{elsif nozzle_diameter[0]==0.3}0.1{else}0{endif} ; Filament gcode
+      {endif}
+
+      M142 S36 ; set heatbreak target temp
+  printers:
+    xl:
+      base: Prusament PETG @XL
+      variants:
+        all: {}

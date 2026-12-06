@@ -1,0 +1,100 @@
+# Flexible filaments: FLEX, FlexPLA, TPU (TPU Overture is `like: TPU`).
+# Imported from the existing presets with their values unchanged; no calibration
+# is recorded yet.
+
+FLEX:
+  values:
+    compatible_printers_condition: printer_model=~/.*XL.*/ and nozzle_diameter[0]>=0.3 and nozzle_diameter[0]!=0.6 and nozzle_diameter[0]!=0.8
+    filament_cost: 35
+    filament_retract_length: 3
+    first_layer_temperature: 235
+    temperature: 235
+  printers:
+    xl:
+      base: Generic FLEX @XL
+      variants:
+        all: {}
+
+FLEX on PETG:
+  values:
+    bed_temperature: 85
+    compatible_printers_condition: printer_model=~/.*XL.*/ and nozzle_diameter[0]>=0.3 and nozzle_diameter[0]!=0.6 and nozzle_diameter[0]!=0.8
+    filament_cost: 35
+    filament_retract_length: 3
+    first_layer_bed_temperature: 85
+  printers:
+    xl:
+      base: Generic FLEX @XL
+      variants:
+        all: {}
+
+FlexPLA:
+  values:
+    bed_temperature: 50
+    disable_fan_first_layers: 2
+    extrusion_multiplier: 1.1
+    fan_below_layer_time: 120
+    filament_colour: '#FF3232'
+    filament_cost: 32
+    filament_density: 1.2
+    filament_deretract_speed: 5
+    filament_max_volumetric_speed: 2
+    filament_retract_before_travel: 3
+    filament_retract_layer_change: false
+    filament_retract_length: 2
+    filament_retract_lift: 0
+    filament_retract_speed: 5
+    filament_spool_weight: 0
+    filament_type: FLEXPLA
+    filament_vendor: (Unknown)
+    filament_wipe: false
+    first_layer_bed_temperature: 50
+    first_layer_temperature: 195
+    full_fan_speed_layer: 0
+    min_fan_speed: 85
+    slowdown_below_layer_time: 45
+    start_filament_gcode: |
+      M900 K{if printer_notes=~/.*PRINTER_HAS_BOWDEN.*/}200{else}10{endif}; Filament gcode
+    temperature: 195
+  printers:
+    mk3:
+      base: Prusament PLA
+      variants:
+        all: {}
+
+TPU:
+  values:
+    disable_fan_first_layers: 3
+    extrusion_multiplier: 1.05
+    fan_below_layer_time: 120
+    filament_cost: 30
+    filament_deretract_speed: 10
+    filament_max_volumetric_speed: 3
+    filament_retract_length: 1.75
+    filament_retract_speed: 20
+    filament_type: TPU
+    full_fan_speed_layer: 0
+    min_fan_speed: 50
+    slowdown_below_layer_time: 30
+    start_filament_gcode: M900 K0
+  printers:
+    mk3:
+      base: SainSmart TPU
+      variants:
+        all: {}
+
+TPU Overture:
+  like: TPU
+  values:
+    extrusion_multiplier: 1.2
+    filament_max_volumetric_speed: 2
+    filament_retract_layer_change: false
+    first_layer_temperature: 240
+    max_fan_speed: 60
+    min_fan_speed: 35
+    temperature: 240
+  printers:
+    mk3:
+      base: SainSmart TPU
+      variants:
+        all: {}

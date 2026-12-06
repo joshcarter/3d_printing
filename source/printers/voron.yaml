@@ -1,0 +1,320 @@
+# Voron 2.4 350 (Klipper): nozzle slots, the layers under every Voron filament
+# and print preset, and the two Voron printer presets.
+# A custom printer without a vendor: presets for it must not have a `base:`
+# (an `inherits` naming a vendor preset makes them incompatible).
+id: voron
+label: Voron                    # default names: "<Family> @Voron<suffix>"
+variants:
+  "0.4":
+    nozzle: 0.4
+    suffix: ""
+    condition: printer_notes=~/.*VORON.*/ and nozzle_diameter[0]==0.4
+  "0.6":
+    nozzle: 0.6
+    suffix: " 0.6mm"
+    condition: printer_notes=~/.*VORON.*/ and nozzle_diameter[0]==0.6
+  all:                          # any nozzle
+    suffix: ""
+    condition: printer_notes=~/.*VORON.*/
+
+# Under every Voron filament preset. Each filament sets the two vars in its
+# `printers.voron.vars`; the few that don't use this gcode set
+# start_filament_gcode themselves.
+filament:
+  values:
+    end_filament_gcode: ''
+    start_filament_gcode: |-
+      SET_PRESSURE_ADVANCE ADVANCE=${pressure_advance}
+      SET_VELOCITY_LIMIT ACCEL=${max_accel}
+
+# Under every Voron print preset: accelerations, supports, seams, skirt; then
+# extrusion widths and the output file name per nozzle.
+print:
+  values:
+    avoid_crossing_curled_overhangs: true
+    bottom_solid_min_thickness: 0.7
+    bridge_acceleration: 1500
+    bridge_flow_ratio: 0.95
+    bridge_speed: 45
+    brim_separation: 0.1
+    default_acceleration: 2500
+    dont_support_bridges: false
+    enable_dynamic_overhang_speeds: true
+    external_perimeter_acceleration: 2500
+    extra_perimeters: false
+    first_layer_acceleration: 500
+    first_layer_height: 0.2
+    gap_fill_enabled: false
+    gap_fill_speed: 0
+    gcode_label_objects: octoprint
+    infill_acceleration: 3000
+    max_print_speed: 200
+    min_skirt_length: 20
+    only_one_perimeter_first_layer: true
+    overhang_speed_0: 40
+    overhang_speed_1: 50
+    overhang_speed_2: 70%
+    overhang_speed_3: 80%
+    perimeter_acceleration: 2500
+    scarf_seam_placement: contours
+    seam_position: nearest
+    single_extruder_multi_material_priming: false
+    skirt_distance: 2
+    skirt_height: 2
+    solid_infill_acceleration: 3000
+    solid_infill_below_area: 0
+    staggered_inner_seams: true
+    support_material: true
+    support_material_auto: false
+    support_material_buildplate_only: true
+    support_material_extruder: 0
+    support_material_interface_extruder: 0
+    support_material_interface_layers: 2
+    support_material_interface_spacing: 0.5
+    support_material_pattern: rectilinear-grid
+    support_material_spacing: 4
+    support_material_speed: 75
+    support_material_style: organic
+    support_material_threshold: 55
+    support_material_xy_spacing: 1
+    support_tree_top_rate: 30%
+    thick_bridges: false
+    top_fill_pattern: monotoniclines
+    top_one_perimeter_type: top
+    top_solid_infill_acceleration: 1000
+    top_solid_min_thickness: 0.7
+    # NOTE: 5000 is above the Klipper max_accel ceiling of 4000 (CLAUDE.md).
+    travel_acceleration: 5000
+  variants:
+    '0.4':
+      values:
+        external_perimeter_extrusion_width: 0.42
+        extrusion_width: 0.45
+        first_layer_extrusion_width: 0.55
+        infill_extrusion_width: 0.45
+        output_filename_format: '{input_filename_base} {"[V40,"}{filament_type[0]}{"]"}.gcode'
+        perimeter_extrusion_width: 0.45
+        solid_infill_extrusion_width: 0.43
+        support_material_extrusion_width: 0.55
+        top_infill_extrusion_width: 0.4
+    '0.6':
+      values:
+        output_filename_format: '{input_filename_base} {"[V60,"}{filament_type[0]}{"]"}.gcode'
+
+# The Voron printer presets.
+printer:
+  notes: |
+    Don't remove the following keywords! These keywords are used in the "compatible printer" condition of the print and filament profiles to link the particular print and filament profiles to this printer profile.
+    PRINTER_VENDOR_VORON
+    PRINTER_MODEL_VORON
+  values:
+    autoemit_temperature_commands: false
+    # NOTE: bed model and texture are macOS paths.
+    bed_custom_model: /Users/josh/Library/Application Support/PrusaSlicer/printer/Voron_350_Build_Plate.stl
+    bed_custom_texture: /Users/josh/Library/Application Support/PrusaSlicer/printer/350_ldo_texture.svg
+    bed_shape:
+      - '0x0'
+      - 350x0
+      - 350x350
+      - '0x350'
+    deretract_speed: 40
+    end_gcode: |
+      print_end
+      ; total layers count = [total_layer_count]
+    gcode_flavor: klipper
+    layer_gcode: |
+      SET_PRINT_STATS_INFO CURRENT_LAYER={layer_num + 1}
+    # The PrusaSlicer default, pinned: limits go to the time estimate only (Klipper
+    # owns them); in Orca this is emit_machine_limits_to_gcode off.
+    machine_limits_usage: time_estimate_only
+    max_print_height: 310
+    # PrusaSlicer defaults, pinned so they also reach the Orca machine presets
+    # (only values set here are carried over; otherwise Orca's Voron profile wins).
+    min_layer_height: 0.07
+    remaining_times: true
+    retract_before_travel: 1.5
+    retract_before_wipe: 80%
+    retract_layer_change: true
+    retract_lift: 0.5
+    retract_lift_below: 349
+    retract_speed: 40
+    silent_mode: false
+    start_gcode: |
+      SET_PRINT_STATS_INFO TOTAL_LAYER=[total_layer_count]
+      print_start EXTRUDER=[first_layer_temperature[initial_extruder]] BED=[first_layer_bed_temperature] CHAMBER=[chamber_temperature]
+    thumbnails: 32x32/PNG, 400x300/PNG
+    travel_lift_before_obstacle: true
+    travel_max_lift: 1.5
+    travel_ramping_lift: true
+    travel_slope: 1
+    use_relative_e_distances: true
+    wipe: true
+  # NOTE: machine limits differ between the 0.4mm and 0.6mm presets.
+  variants:
+    '0.4':
+      name: Voron 0.4mm
+      values:
+        machine_max_acceleration_extruding:
+          - 4000
+          - 1250
+        machine_max_acceleration_retracting:
+          - 4000
+          - 1250
+        machine_max_acceleration_x:
+          - 4000
+          - 1000
+        machine_max_acceleration_y:
+          - 4000
+          - 1000
+        machine_max_acceleration_z:
+          - 350
+          - 200
+        machine_max_feedrate_x:
+          - 300
+          - 200
+        machine_max_feedrate_y:
+          - 300
+          - 200
+        machine_max_feedrate_z:
+          - 25
+          - 12
+        max_layer_height: 0.3
+        retract_length: 0.6
+    '0.6':
+      name: Voron 0.6mm
+      values:
+        machine_max_acceleration_extruding:
+          - 4000
+          - 4000
+        machine_max_acceleration_retracting:
+          - 4000
+          - 4000
+        machine_max_acceleration_travel:
+          - 4000
+          - 4000
+        machine_max_acceleration_x:
+          - 4000
+          - 4000
+        machine_max_acceleration_y:
+          - 4000
+          - 4000
+        machine_max_acceleration_z:
+          - 350
+          - 350
+        machine_max_feedrate_x:
+          - 300
+          - 300
+        machine_max_feedrate_y:
+          - 300
+          - 300
+        machine_max_feedrate_z:
+          - 25
+          - 25
+        max_layer_height: 0.45
+        nozzle_diameter: 0.6
+        retract_length: 0.8
+
+# OrcaSlicer output (calibration prints only). Orca filaments are generated from
+# every Voron filament above (same names); these are the Orca-only parts. Values
+# are native Orca keys and win over the mapped PrusaSlicer values.
+orca:
+  machine:
+    variants:
+      '0.4':
+        name: Voron 0.4mm
+        inherits: Voron 2.4 350 0.4 nozzle
+      '0.6':
+        name: Voron 350 - 0.6mm
+        inherits: Voron 2.4 350 0.6 nozzle
+        values:
+          # NOTE: the 0.4mm nozzle is a Diamondback too but is left at the parent's 'undefine'.
+          nozzle_type: hardened_steel
+  filament:
+    values:
+      # Orca sets pressure advance itself (from the pressure_advance var), so only
+      # the accel limit goes into the start gcode. Filaments without the max_accel
+      # var override this in their `orca:` block.
+      filament_start_gcode: SET_VELOCITY_LIMIT ACCEL=${max_accel}
+  # The one process preset, used for calibration prints.
+  process:
+    name: Normal @Voron
+    inherits: 0.20mm Standard @Voron
+    values:
+      bottom_shell_layers: 4
+      bottom_shell_thickness: 0.7
+      bridge_acceleration: 1500
+      bridge_speed: 45
+      brim_type: outer_only
+      brim_width: 0
+      compatible_printers: []
+      default_acceleration: 2500
+      detect_thin_wall: true
+      enable_prime_tower: false
+      enable_support: true
+      filename_format: ''
+      fuzzy_skin: none
+      fuzzy_skin_point_distance: 0.8
+      fuzzy_skin_thickness: 0.3
+      gcode_label_objects: false
+      infill_anchor: 600%
+      infill_anchor_max: 50
+      infill_combination: true
+      initial_layer_infill_speed: 60
+      initial_layer_line_width: 0.55
+      initial_layer_speed: 30
+      inner_wall_acceleration: 2500
+      inner_wall_line_width: 0.45
+      internal_solid_infill_acceleration: 3000
+      internal_solid_infill_line_width: 0.43
+      ironing_flow: 15%
+      ironing_spacing: 0.1
+      ironing_speed: 15
+      line_width: 0.45
+      min_skirt_length: 20
+      minimum_sparse_infill_area: 0
+      only_one_wall_first_layer: true
+      only_one_wall_top: true
+      outer_wall_acceleration: 2500
+      outer_wall_line_width: 0.42
+      outer_wall_speed: 100
+      overhang_2_4_speed: 70%
+      overhang_3_4_speed: 50
+      overhang_4_4_speed: 40
+      post_process: ''
+      prime_tower_brim_width: 2
+      print_extruder_id: 1
+      print_extruder_variant: Direct Drive Standard
+      raft_first_layer_expansion: 3
+      reduce_crossing_wall: true
+      reduce_infill_retraction: false
+      resolution: 0
+      seam_position: nearest
+      skirt_height: 2
+      skirt_loops: 1
+      small_perimeter_speed: 100
+      sparse_infill_acceleration: 3000
+      sparse_infill_pattern: rectilinear
+      staggered_inner_seams: true
+      support_base_pattern: rectilinear-grid
+      support_base_pattern_spacing: 4
+      support_interface_bottom_layers: -1
+      support_interface_pattern: rectilinear
+      support_interface_speed: 75
+      support_line_width: 0.55
+      support_object_xy_distance: 1
+      support_on_build_plate_only: true
+      support_speed: 75
+      support_style: organic
+      support_threshold_angle: 55
+      support_type: tree(manual)
+      top_shell_layers: 5
+      top_shell_thickness: 0.7
+      top_surface_acceleration: 1000
+      top_surface_speed: 75
+      travel_acceleration: 5000
+      travel_speed: 400
+      tree_support_branch_angle: 40
+      tree_support_branch_diameter: 2
+      wall_loops: 2
+      wall_sequence: inner-outer-inner wall
+      wipe_before_external_loop: true

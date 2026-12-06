@@ -1,0 +1,9 @@
+# Where presetgen writes, relative to the repository root.
+prusaslicer:
+  dir: prusaslicer_settings
+  # Prusa system presets that `base:` names are resolved from (relative to dir).
+  vendor_bundles:
+    - vendor/PrusaResearch.ini
+    - vendor/Templates.ini
+orca:
+  dir: orcaslicer_presets/user/default

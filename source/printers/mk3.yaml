@@ -1,0 +1,228 @@
+# Prusa MK3S: nozzle slots, the layer under every Mk3 print preset, and the Mk3
+# printer presets (user presets derived from Prusa's system printer).
+id: mk3
+label: Mk3                      # "PLA @Mk3"
+variants:
+  all:                          # any nozzle
+    suffix: ""
+    condition: printer_notes=~/.*MK3.*/
+  "0.25":
+    nozzle: 0.25
+    suffix: " 0.25mm"
+    condition: printer_notes=~/.*MK3.*/ and nozzle_diameter[0]==0.25
+  "0.4":
+    nozzle: 0.4
+    suffix: " 0.4mm"
+    condition: printer_notes=~/.*MK3.*/ and nozzle_diameter[0]==0.4
+  "0.6":
+    nozzle: 0.6
+    suffix: " 0.6mm"
+    condition: printer_notes=~/.*MK3.*/ and nozzle_diameter[0]==0.6
+  "0.8":
+    nozzle: 0.8
+    suffix: " 0.8mm"
+    condition: printer_notes=~/.*MK3.*/ and nozzle_diameter[0]==0.8
+
+# Under every Mk3 print preset: accelerations, speeds, supports, seams; then
+# widths and the output file name for the 0.4mm nozzle.
+print:
+  values:
+    bridge_acceleration: 1000
+    bridge_flow_ratio: 0.95
+    default_acceleration: 1000
+    enable_dynamic_overhang_speeds: true
+    first_layer_acceleration: 1000
+    first_layer_height: 0.2
+    first_layer_speed: 33%
+    gap_fill_enabled: false
+    gap_fill_speed: 25
+    gcode_label_objects: octoprint
+    infill_acceleration: 1250
+    infill_speed: 75
+    max_print_speed: 200
+    only_one_perimeter_first_layer: true
+    overhang_speed_1: 50%
+    overhang_speed_3: 80%
+    perimeter_acceleration: 800
+    seam_position: nearest
+    single_extruder_multi_material_priming: false
+    skirt_distance: 2
+    solid_infill_below_area: 0
+    solid_infill_speed: 75
+    staggered_inner_seams: true
+    support_material: true
+    support_material_auto: false
+    support_material_extruder: 0
+    support_material_interface_extruder: 0
+    support_material_interface_layers: 2
+    support_material_interface_spacing: 0.5
+    support_material_pattern: rectilinear-grid
+    support_material_speed: 25
+    support_material_threshold: 55
+    support_tree_top_rate: 30%
+    thick_bridges: false
+    top_one_perimeter_type: top
+    top_solid_infill_speed: 30
+    travel_speed: 180
+  variants:
+    '0.4':
+      values:
+        bottom_solid_min_thickness: 0.8
+        bridge_speed: 35
+        dont_support_bridges: false
+        external_perimeter_extrusion_width: 0.42
+        external_perimeter_speed: 40
+        extra_perimeters: false
+        extrusion_width: 0.45
+        first_layer_extrusion_width: 0.55
+        infill_extrusion_width: 0.45
+        layer_height: 0.2
+        min_skirt_length: 10
+        output_filename_format: '{input_filename_base} {"[P40,"}{filament_type[0]}{"]"}.gcode'
+        overhang_speed_0: 50%
+        overhang_speed_2: 60%
+        perimeter_extrusion_width: 0.45
+        scarf_seam_placement: contours
+        small_perimeter_speed: 40
+        solid_infill_extrusion_width: 0.43
+        support_material_extrusion_width: 0.55
+        support_material_spacing: 4
+        support_material_style: snug
+        support_material_xy_spacing: 1
+        top_solid_min_thickness: 0.8
+
+# The Mk3 printer presets.
+printer:
+  base: Original Prusa i3 MK3S
+  values:
+    before_layer_gcode: |-
+      ; BEFORE_LAYER_CHANGE
+      ; Z  = [layer_z]
+      {if layer_num == 2 and layer_height>0.075}M221 S95{endif}
+      G92 E0.0
+    color_change_gcode: M600
+    default_print_profile: 0.15mm QUALITY MK3
+    end_gcode: |
+      ; End Gcode for Prusa Mk3s - Josh Carter
+      G92 E0.0
+      {if max_layer_z < max_print_height}G1 E-1 Z{z_offset+min(max_layer_z+1, max_print_height)} F720 ; Move print head up{endif}
+      M106 S255 ; fan on full
+      M104 R{max(first_layer_temperature[initial_tool]-50,180)} ; start cooling extruder
+      G1 X0 Y200 F3600 ; park
+      {if max_layer_z < max_print_height}G1 Z{z_offset+min(max_layer_z+30, max_print_height)} F720 ; Move print head further up{endif}
+      G4 ; wait
+      M140 S0 ; turn off heatbed
+      M117 Cooling extruder...
+      M109 R{max(first_layer_temperature[initial_tool]-50,180)} ; wait for extruder to cool before retract so filament pulls clear from melt zone
+      G1 E-20 F100 ; slowly retract filament to clear Revo melt zone
+      G4 ; wait
+      M104 S0 ; turn off extruder
+      M221 S100 ; reset flow
+      M900 K0 ; reset LA
+      M107 ; turn off fan
+      M84 ; disable motors
+      M117 Print complete
+    extruder_clearance_radius: 20
+    host_type: octoprint
+    layer_gcode: |-
+      ; AFTER_LAYER_CHANGE
+      ; Z = [layer_z]
+    retract_layer_change: false
+  variants:
+    '0.25':
+      name: Prusa MK3S 0.25mm
+      values:
+        max_layer_height: 0.15
+        min_layer_height: 0.05
+        nozzle_diameter: 0.25
+        start_gcode: |-
+          M862.3 P "[printer_model]" ; printer model check
+          M862.1 P[nozzle_diameter] ; nozzle diameter check
+          M115 U3.8.1 ; tell printer latest fw version
+          G90 ; use absolute coordinates
+          M83 ; extruder relative mode
+          M104 S{first_layer_temperature[initial_tool]} ; set extruder temp
+          M190 S{first_layer_bed_temperature[initial_tool]} ; wait for bed
+          M109 S{first_layer_temperature[initial_tool]} ; wait for extruder
+          G28 W ; home all without mesh bed level
+          G80 ; mesh bed leveling
+          G1 Y-3.0 F1000.0 ; go outside print area
+          G92 E0.0
+          G1 X60.0 E9.0 F1000.0 ; intro line
+          G1 X200.0 E30.0 F500.0 ; intro line
+          G92 E0.0
+          M221 S100 ; set extrusion rate
+    '0.4':
+      name: Prusa MK3S
+      values:
+        start_gcode: |
+          ; Start Gcode for Prusa Mk3s - Josh Carter
+          M862.3 P "[printer_model]" ; printer model check
+          M862.1 P[nozzle_diameter] ; nozzle diameter check
+          M115 U3.8.1 ; tell printer latest fw version
+          G90 ; use absolute coordinates
+          M83 ; extruder relative mode
+          M140 S{first_layer_bed_temperature[initial_tool]} ; start bed heating
+          M104 S{first_layer_temperature[initial_tool]} ; set extruder temp
+          G28 W ; home all without mesh bed level
+          G80 ; mesh bed leveling
+          G1 X0.0 Y-3.0 Z10.0 F1000.0 ; position for priming line
+          M190 S{first_layer_bed_temperature[initial_tool]} ; wait for bed
+          M109 S{first_layer_temperature[initial_tool]} ; wait for extruder
+          G92 E0.0
+          G1 Z0.25 ; lower for priming line
+          G1 X60.0 E9.0 F1000.0 ; intro line
+          G1 X200.0 E30.0 F500.0 ; extended intro line
+          G92 E0.0
+          M221 S100 ; set extrusion rate
+    '0.6':
+      name: Prusa MK3S 0.6mm
+      values:
+        max_layer_height: 0.3
+        min_layer_height: 0.125
+        nozzle_diameter: 0.6
+        start_gcode: |
+          ; Start Gcode for Prusa Mk3s - Josh Carter
+          M862.3 P "[printer_model]" ; printer model check
+          M862.1 P[nozzle_diameter] ; nozzle diameter check
+          M115 U3.8.1 ; tell printer latest fw version
+          G90 ; use absolute coordinates
+          M83 ; extruder relative mode
+          M140 S{first_layer_bed_temperature[initial_tool]} ; start bed heating
+          M104 S{first_layer_temperature[initial_tool]} ; set extruder temp
+          G28 W ; home all without mesh bed level
+          G80 ; mesh bed leveling
+          G1 X0.0 Y-3.0 Z10.0 F1000.0 ; position for priming line
+          M190 S{first_layer_bed_temperature[initial_tool]} ; wait for bed
+          M109 S{first_layer_temperature[initial_tool]} ; wait for extruder
+          G92 E0.0
+          G1 Z0.25 ; lower for priming line
+          G1 X60.0 E9.0 F1000.0 ; intro line
+          G1 X200.0 E30.0 F500.0 ; extended intro line
+          G92 E0.0
+          M221 S100 ; set extrusion rate
+    '0.8':
+      name: Prusa MK3S 0.8mm
+      values:
+        max_layer_height: 0.3
+        min_layer_height: 0.125
+        nozzle_diameter: 0.8
+        retract_length: 1
+        retract_lift: 1
+        start_gcode: |-
+          M862.3 P "[printer_model]" ; printer model check
+          M862.1 P[nozzle_diameter] ; nozzle diameter check
+          M115 U3.8.1 ; tell printer latest fw version
+          G90 ; use absolute coordinates
+          M83 ; extruder relative mode
+          M104 S{first_layer_temperature[initial_tool]} ; set extruder temp
+          M190 S{first_layer_bed_temperature[initial_tool]} ; wait for bed
+          M109 S{first_layer_temperature[initial_tool]} ; wait for extruder
+          G28 W ; home all without mesh bed level
+          G80 ; mesh bed leveling
+          G1 Y-3.0 F1000.0 ; go outside print area
+          G92 E0.0
+          G1 X60.0 E9.0 F1000.0 ; intro line
+          G1 X200.0 E30.0 F500.0 ; intro line
+          G92 E0.0
+          M221 S100 ; set extrusion rate

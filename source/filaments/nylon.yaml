@@ -1,0 +1,335 @@
+# Nylon (PA) filaments. PA612 is `like: PA6`; Nuclear Nylon is `like: PA6-CF-GF`.
+# Imported from the existing presets with their values unchanged; no calibration
+# is recorded yet.
+
+Bridge:
+  printers:
+    voron:
+      values:
+        bed_temperature: 85
+        bridge_fan_speed: 40
+        cooling: false
+        end_filament_gcode: ; Filament-specific end gcode
+        fan_below_layer_time: 20
+        filament_colour: '#DEE0E6'
+        filament_cooling_final_speed: 2
+        filament_cooling_initial_speed: 3
+        filament_cooling_moves: 1
+        filament_cost: 40
+        filament_density: 1.13
+        filament_loading_speed: 14
+        filament_loading_speed_start: 19
+        filament_max_volumetric_speed: 6
+        filament_minimal_purge_on_wipe_tower: 0
+        filament_ramming_parameters: 130 120 2.70968 2.93548 3.32258 3.83871 4.58065 5.54839 6.51613 7.35484 7.93548 8.16129| 0.05 2.66451 0.45 3.05805 0.95 4.05807 1.45 5.97742 1.95 7.69999 2.45 8.1936 2.95 11.342 3.45 11.4065 3.95 7.6 4.45 7.6 4.95 7.6
+        filament_retract_length: 2.5
+        filament_type: PA
+        filament_unloading_speed: 20
+        filament_vendor: Taulman
+        first_layer_bed_temperature: 75
+        first_layer_temperature: 260
+        max_fan_speed: 0
+        min_fan_speed: 0
+        slowdown_below_layer_time: 10
+        # NOTE: no pressure advance or accel command (PrusaSlicer's default filament gcode).
+        start_filament_gcode: "; Filament gcode\n"
+        temperature: 260
+      orca:
+        values:
+          # Same as start_filament_gcode (no max_accel var for the Orca default).
+          filament_start_gcode: "; Filament gcode\n"
+      variants:
+        all: {}
+    mk3:
+      base: Taulman Bridge
+      values:
+        bed_temperature: 60
+        filament_type: NYLON
+        filament_vendor: (Unknown)
+        first_layer_bed_temperature: 45
+        max_fan_speed: 5
+        slowdown_below_layer_time: 20
+        start_filament_gcode: M900 K{if printer_notes=~/.*PRINTER_HAS_BOWDEN.*/}200{else}10{endif}; Filament gcode
+      variants:
+        all: {}
+
+Easy Nylon:
+  values:
+    bed_temperature: 50
+    filament_type: NYLON
+    slowdown_below_layer_time: 20
+  printers:
+    voron:
+      values:
+        bridge_fan_speed: 20
+        cooling: false
+        extrusion_multiplier: 0.9
+        fan_below_layer_time: 20
+        filament_colour: '#DEE0E6'
+        filament_cost: 35
+        filament_density: 1.13
+        filament_deretract_speed: 50
+        filament_max_volumetric_speed: 7
+        filament_retract_length: 4
+        filament_retract_speed: 50
+        first_layer_bed_temperature: 50
+        first_layer_temperature: 260
+        max_fan_speed: 0
+        min_fan_speed: 0
+        min_print_speed: 20
+        # NOTE: no pressure advance or accel command.
+        start_filament_gcode: ''
+        temperature: 260
+      orca:
+        values:
+          # Same as start_filament_gcode (no max_accel var for the Orca default).
+          filament_start_gcode: ''
+      variants:
+        all: {}
+    mk3:
+      base: Taulman Bridge
+      values:
+        cooling: true
+        filament_retract_length: 2
+        filament_vendor: (Unknown)
+        first_layer_bed_temperature: 60
+        max_fan_speed: 5
+        min_print_speed: 10
+        start_filament_gcode: M900 K{if printer_notes=~/.*PRINTER_HAS_BOWDEN.*/}200{else}10{endif}; Filament gcode
+      variants:
+        all: {}
+
+PA6:
+  values:
+    bridge_fan_speed: 20
+    fan_below_layer_time: 20
+    filament_colour: '#DEE0E6'
+    filament_cost: 90
+    filament_density: 1.13
+    filament_type: PA
+    max_fan_speed: 10
+    min_fan_speed: 0
+    slowdown_below_layer_time: 20
+  printers:
+    voron:
+      vars: {pressure_advance: 0.03, max_accel: 2000}
+      values:
+        bed_temperature: 50
+        extrusion_multiplier: 0.76
+        filament_max_volumetric_speed: 7.5
+        filament_retract_length: 3
+        first_layer_bed_temperature: 50
+        first_layer_temperature: 300
+        temperature: 300
+      variants:
+        all: {}
+    xl:
+      values:
+        bed_temperature: 60
+        end_filament_gcode: ''
+        filament_deretract_speed: 40
+        filament_max_volumetric_speed: 5
+        filament_retract_length: 3
+        filament_retract_speed: 40
+        first_layer_bed_temperature: 60
+        first_layer_temperature: 285
+        start_filament_gcode: ''
+        temperature: 285
+      variants:
+        all: {}
+    mk3:
+      values:
+        bed_temperature: 50
+        end_filament_gcode: ; Filament-specific end gcode
+        filament_deretract_speed: 40
+        filament_max_volumetric_speed: 5
+        filament_retract_length: 2
+        filament_retract_lift: 0.2
+        filament_retract_speed: 40
+        first_layer_bed_temperature: 50
+        first_layer_temperature: 285
+        start_filament_gcode: M900 K0.04 ; PA612 LA 1.5
+        temperature: 285
+      variants:
+        all: {}
+
+PA6-CF:
+  notes: |-
+    Polymaker Fiberon PA6-CF20, Prusa XL, 0.4mm nozzle.
+
+    ABRASIVE: assign only to an ObXidian tool head.
+
+    DRY IT: Polymaker says PA-CF should be printed straight from a heated dryer the whole print (100C/10h to dry). Popping or crackling at the nozzle means it is wet. Wet nylon is the most common cause of jams and bad surfaces, independent of any setting here.
+
+    Vendor spec: nozzle 280-300C, bed 40-50C (keep below 50C and chamber doors open to limit warping), fan 0%, speed 30-300 mm/s, density 1.17 g/cm3. Polymaker's generic direct-drive retraction is 3mm @ 40mm/s, which is too long for the Nextruder; it pulls molten nylon into the heatbreak and packs fibers there.
+
+    Retraction follows the XL printer default (0.8mm, 35/25 mm/s) and Prusa's own PA6/66-CF XL preset (1mm). Tool-change settings (ramming vol 5 / flow 40, 20mm toolchange retract, idle 70C) and start gcode (M572 S0.05 at 0.4mm, M142 S45 heatbreak) are from Prusa's *PAXL* / *PA_PC* vendor bases.
+
+    UNCALIBRATED: nozzle temperature (290), extrusion_multiplier (1.0), filament_max_volumetric_speed (6), pressure advance (0.05 is Prusa's value for CF nylon on this extruder), retraction (0.8; tune 0.5-1.2). Spool weight 190g assumes the 0.5kg cardboard spool (1kg is 140g).
+
+    Replaces using 'PA6 @XL' for PA6-CF: that preset had 3mm retraction, no heatbreak temp, no idle temp, and no tool-change ramming.
+  values:
+    bed_temperature: 50
+    bridge_fan_speed: 0
+    cooling_perimeter_transition_distance: 10
+    cooling_slowdown_logic: consistent_surface
+    end_filament_gcode: ''
+    fan_below_layer_time: 30
+    filament_abrasive: true
+    filament_colour: '#303030'
+    filament_cooling_final_speed: 2.5
+    filament_cooling_initial_speed: 5
+    filament_cooling_moves: 3
+    filament_cost: 90
+    filament_density: 1.17
+    filament_deretract_speed: 25
+    filament_load_time: 10.5
+    filament_loading_speed: 10
+    filament_loading_speed_start: 50
+    filament_max_volumetric_speed: 6
+    filament_minimal_purge_on_wipe_tower: 35
+    filament_multitool_ramming: true
+    filament_multitool_ramming_flow: 40
+    filament_multitool_ramming_volume: 5
+    filament_ramming_parameters: 250 100 42.4194 42.4194 42.4194 42.4194 42.4194| 0.05 42.4387 0.45 42.4387 0.95 42.4387 1.45 42.4387 1.95 42.4387 2.45 42.4387 2.95 42.4387 3.45 42.4387 3.95 42.4387 4.45 42.4387 4.95 42.4387
+    filament_retract_length: 0.8
+    filament_retract_length_toolchange: 20
+    filament_retract_speed: 35
+    filament_spool_weight: 190
+    filament_stamping_distance: 45
+    filament_stamping_loading_speed: 26.5
+    filament_travel_max_lift: 1.5
+    filament_travel_ramping_lift: true
+    filament_travel_slope: 1
+    filament_type: PA
+    filament_unload_time: 8.5
+    filament_unloading_speed: 100
+    filament_vendor: Polymaker
+    first_layer_bed_temperature: 50
+    first_layer_temperature: 290
+    idle_temperature: 70
+    max_fan_speed: 0
+    min_fan_speed: 0
+    min_print_speed: 15
+    slowdown_below_layer_time: 15
+    start_filament_gcode: |-
+      {if printer_notes!~/.*(MK4IS|XLIS|MK4S|MK3.9S|COREONE).*/}
+      M900 K{if nozzle_diameter[filament_extruder_id]==0.4}0.07{elsif nozzle_diameter[filament_extruder_id]==0.3}0.09{elsif nozzle_diameter[filament_extruder_id]==0.35}0.08{elsif nozzle_diameter[filament_extruder_id]==0.6}0.04{elsif nozzle_diameter[filament_extruder_id]==0.5}0.05{elsif nozzle_diameter[filament_extruder_id]==0.8}0.02{else}0{endif} ; Legacy LA
+      {else}
+      M572 S{if nozzle_diameter[filament_extruder_id]==0.4}0.05{elsif nozzle_diameter[filament_extruder_id]==0.5}0.035{elsif nozzle_diameter[filament_extruder_id]==0.6}0.025{elsif nozzle_diameter[filament_extruder_id]==0.8}0.016{elsif nozzle_diameter[filament_extruder_id]==0.25}0.14{elsif nozzle_diameter[filament_extruder_id]==0.3}0.09{else}0{endif} ; Pressure advance
+      {endif}
+
+      M142 S45 ; set heatbreak target temp
+    temperature: 290
+  printers:
+    xl:
+      variants:
+        all: {}
+
+PA6-CF-GF:
+  notes: |-
+    Polymaker Fiberon PA6-CF20 and PA6-GF25, Voron 0.6mm nozzle. One preset for both: the vendor print settings are identical. Split it if calibration gives different PA or flow values.
+
+    ABRASIVE: the Diamondback 0.6mm is fine.
+
+    DRY IT: Polymaker says print straight from a heated dryer the whole time (anneal/dry at 100C). Popping or crackling at the nozzle means it is wet. Wet nylon is the most common cause of stringing, jams, and rough surfaces, independent of any setting here.
+
+    Vendor spec (TDS, same for both): nozzle 280-300C, bed 40-50C (do not exceed 50C; Warp-Free formula), chamber room temp, cooling fan 0%, speed 30-300 mm/s, direct-drive retraction 3mm @ 40mm/s. Density 1.17 (CF20) / 1.2 (GF25); 1.17 used here. No max volumetric figure published. Glue stick or Magigoo PA if adhesion is poor. Anneal parts 100C for 16h, then moisture-condition.
+
+    Retraction deliberately ignores the vendor 3mm: on a short-melt-zone direct drive (G2E + Rapido 2) it pulls molten nylon into the heatbreak and packs fibers there. 0.8mm matches the printer default; tune 0.4-1.2 in Orca's retraction test.
+
+    UNCALIBRATED (all seeds): nozzle temp 290, extrusion multiplier 1.0, max volumetric 12, pressure advance 0.02 (set in start_filament_gcode), retraction 0.8. Order: temp tower (280-300), flow ratio, PA, max flowrate, retraction.
+
+    Replaces 'PA6 @Voron' for these filaments. That preset was 0.4mm, with 3mm retraction, a 0.76 extrusion multiplier, and fan enabled.
+
+    Orca counterpart: 'PA6-CF-GF @Voron 0.6mm'.
+  values:
+    bed_temperature: 50
+    bridge_fan_speed: 0
+    cooling_slowdown_logic: consistent_surface
+    extrusion_multiplier: 0.97
+    fan_below_layer_time: 20
+    filament_abrasive: true
+    filament_colour: '#303030'
+    filament_cooling_final_speed: 2
+    filament_cooling_initial_speed: 3
+    filament_cooling_moves: 1
+    filament_cost: 90
+    filament_density: 1.17
+    filament_loading_speed: 14
+    filament_loading_speed_start: 19
+    filament_max_volumetric_speed: 12
+    filament_minimal_purge_on_wipe_tower: 0
+    filament_ramming_parameters: 130 120 2.70968 2.93548 3.32258 3.83871 4.58065 5.54839 6.51613 7.35484 7.93548 8.16129| 0.05 2.66451 0.45 3.05805 0.95 4.05807 1.45 5.97742 1.95 7.69999 2.45 8.1936 2.95 11.342 3.45 11.4065 3.95 7.6 4.45 7.6 4.95 7.6
+    filament_retract_length: 0.8
+    filament_type: PA
+    filament_unloading_speed: 20
+    filament_vendor: Polymaker
+    first_layer_bed_temperature: 50
+    first_layer_temperature: 290
+    max_fan_speed: 0
+    min_fan_speed: 0
+    min_print_speed: 15
+    slowdown_below_layer_time: 15
+    temperature: 290
+  orca:
+    values:
+      # Vendor nozzle range (see notes); Orca warns outside it and seeds the temp tower from it.
+      nozzle_temperature_range_low: 280
+      nozzle_temperature_range_high: 300
+  printers:
+    voron:
+      vars: {pressure_advance: 0.02, max_accel: 2000}
+      variants:
+        '0.6': {}
+
+Nuclear Nylon:
+  like: PA6-CF-GF
+  notes: |-
+    Atomic Filament Carbon Fiber Nuclear Nylon v3, Voron 0.6mm nozzle. As of 2026-10 Atomic only sells a CF version of Nuclear Nylon: an alloyed PA copolymer with adhesion promoters, impact modifiers and milled carbon fiber.
+
+    ABRASIVE: the Diamondback 0.6mm is fine. Vendor says 0.5mm nozzle minimum, 0.6mm recommended.
+
+    DRY IT: vendor says store dry and print dry (dry box or sealed enclosure during printing; spool ships with a moisture indicator card). Popping or crackling at the nozzle means it is wet. Wet nylon is the most common cause of stringing, jams and rough surfaces, independent of any setting here.
+
+    Vendor spec (product page): nozzle 265-285C, bed 60C on glass with PVA or Magigoo or other nylon-friendly surface, speed 35-45 mm/s (a slow-printer figure; ignored). No fan, chamber, retraction or max volumetric guidance published. TDS: density 1.17, HDT 177C at 66 psi, tensile 17 ksi, modulus 1.1 Mpsi, elongation at break 3.3% (very stiff; thin features will be brittle). SDS: decomposition 300C, so do not run the temp tower above 290.
+
+    Fan off, bed 60 and the 2000 accel ceiling follow the PA6-CF-GF preset and general CF-nylon practice. Glue stick on PEI if corners lift.
+
+    Retraction deliberately stays at the printer default 0.8mm: on a short-melt-zone direct drive (G2E + Rapido 2) long nylon retractions pull molten material into the heatbreak and pack fibers there. Tune 0.4-1.2 in Orca's retraction test.
+
+    UNCALIBRATED (all seeds): nozzle temp 280, flow ratio 0.97, max volumetric 12, pressure advance 0.02 (set in start_filament_gcode), retraction 0.8. Order: temp tower (265-285), flow ratio, PA, max flowrate, retraction.
+
+    Orca counterpart: 'Nuclear Nylon @Voron 0.6mm'.
+  values:
+    bed_temperature: 60
+    filament_colour: '#143421'
+    filament_vendor: Atomic Filament
+    first_layer_bed_temperature: 60
+    first_layer_temperature: 280
+    temperature: 280
+  orca:
+    values:
+      # Vendor nozzle range (see notes).
+      nozzle_temperature_range_low: 265
+      nozzle_temperature_range_high: 285
+  printers:
+    voron:
+      vars: {pressure_advance: 0.025}
+      variants:
+        '0.6': {}
+
+PA612:
+  like: PA6
+  values:
+    bed_temperature: 50
+    first_layer_bed_temperature: 50
+    first_layer_temperature: 275
+    temperature: 275
+  printers:
+    xl:
+      variants:
+        all: {}
+    mk3:
+      variants:
+        all: {}
