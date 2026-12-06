@@ -24,11 +24,12 @@ source/
   printers/voron.yaml     nozzle slots, layers under every Voron filament/print preset, Voron printer presets,
                           and the `orca:` block (Orca machines, Orca filament layer, the Orca process)
   printers/xl.yaml        nozzle slots, layer under every XL filament preset (no printer presets: XL uses Prusa's)
-  printers/mk3.yaml       nozzle slots, layer under every Mk3 print preset, Mk3 printer presets
+  printers/mk3.yaml       nozzle slots, layers under every Mk3 filament/print preset, Mk3 printer presets
   filaments/*.yaml        filament families, grouped by material (pla, petg, abs_asa, nylon, flexible, other)
   prints/*.yaml           print families (everyday, functional)
   defaults.yaml           optional; layers under every preset of a kind on every printer (none yet)
   manifest.json           written by `build`: what it generated last time (do not edit)
+  decisions-to-review.md  choices made when the source was cleaned up, for the owner to check
 ```
 
 `presetgen/schema/prusaslicer.json` lists every PrusaSlicer key, its type and default. It
@@ -42,53 +43,63 @@ A filament or print file is a set of **families**. A family has `values` that ap
 everywhere, and one block per printer it is used on. Each printer block lists the
 **variants** (nozzle slots, declared in the printer file) to generate a preset for.
 One preset comes out per family x printer x variant. Excerpt from
-`source/filaments/abs_asa.yaml`:
+`source/filaments/petg.yaml`:
 
 ```yaml
-ASA:
-  values:
-    bed_temperature: 105
-    filament_type: ASA
-    first_layer_temperature: 260
-    temperature: 260
-    # ... (more values)
+PETG:
+  values:                          # what the material is, on every printer
+    filament_density: 1.27
+    filament_type: PETG
+    # ...
   printers:
     voron:
-      vars: {pressure_advance: 0.04, max_accel: 3000}
-      values:
-        extrusion_multiplier: 0.9
-        max_fan_speed: 30
+      vars: {pressure_advance: 0.05, max_accel: 3000}
+      values:                      # the Voron has no Prusa preset under it,
+        temperature: 250           # so everything it needs is here
+        extrusion_multiplier: 0.98
+        max_fan_speed: 50
         # ...
       variants:
         '0.4':
           values:
-            filament_max_volumetric_speed: 11
+            filament_max_volumetric_speed: 9
         '0.6':
           values:
-            filament_max_volumetric_speed: 14
-    mk3:
+            filament_max_volumetric_speed: 12
+    xl:
+      base: Prusament PETG @XL     # everything not set here comes from Prusa
+      vars:
+        pressure_advance: {0.25: 0.18, 0.4: 0.053, 0.6: 0.032}
+        heatbreak_temp: 36
       values:
         extrusion_multiplier: 0.95
-        # ...
       variants:
         all: {}
 
-ASA-CF:
-  like: ASA
+PETG-CF:
+  like: PETG
   values:
     filament_abrasive: true
-    first_layer_temperature: 265
-    temperature: 265
+    filament_cost: 40
   printers:
     voron:
-      vars: {max_accel: 2000}
+      vars: {pressure_advance: 0.045, max_accel: 2000}
+      values:
+        extrusion_multiplier: 0.95
       variants:
-        '0.4': {}
-        '0.6': {}
+        '0.4': {values: {temperature: 255}}
+        '0.6': {values: {temperature: 260}}
+    xl:
+      base: Prusament PETG Carbon Fiber @XL
+      values:
+        filament_max_volumetric_speed: 8
+      variants:
+        all: {}
 ```
 
-This generates `ASA @Voron`, `ASA @Voron 0.6mm`, `ASA @Mk3`, `ASA-CF @Voron` and
-`ASA-CF @Voron 0.6mm`. ASA-CF gets everything from ASA except the four things it sets.
+This generates `PETG @Voron`, `PETG @Voron 0.6mm`, `PETG @XL`, `PETG-CF @Voron`,
+`PETG-CF @Voron 0.6mm` and `PETG-CF @XL`. PETG-CF gets everything from PETG except what
+it sets.
 
 - Names default to `<Family> @<printer label><variant suffix>` (labels and suffixes
   are in the printer file). Give `name:` on a variant to override it. Preset names must
@@ -102,8 +113,30 @@ This generates `ASA @Voron`, `ASA @Voron 0.6mm`, `ASA @Mk3`, `ASA-CF @Voron` and
 - Key order: a family has `like`, `notes`, `vars`, `values`, `printers`; a printer
   block `base`, `notes`, `vars`, `values`, `variants`; a variant `name`, `base`,
   `notes`, `calibration`, `vars`, `values`.
-- Lines starting `# NOTE:` mark existing values that look questionable. They were kept
-  as they are; decide and delete the comment.
+
+### What goes where
+
+The source should say what is meant to differ, and nothing else.
+
+- **Family `values`:** what the material is on any printer: type, vendor, colour, cost,
+  density, abrasive, soluble. Also a cooling policy or temperature, but only when it is
+  your own and meant for every printer (PA6-CF and PET-CF do this). A family-level value
+  overrides Prusa's preset on the XL and Mk3.
+- **Voron block:** the Voron has no Prusa preset under it, so its block holds everything
+  it needs: temperatures, cooling, flow, and the `pressure_advance` / `max_accel` vars.
+  Max volumetric speed, and anything else that depends on the nozzle, goes on the variant.
+- **XL and Mk3 blocks:** a `base:` (the nearest Prusa preset) plus only what you
+  deliberately set differently: your calibration results and your own tuning. Everything
+  else follows Prusa and changes when Prusa updates it (see "After a PrusaSlicer update").
+- **Never in a filament:** tool-change and multi-material settings (ramming, cooling
+  moves, loading and unloading speeds, wipe-tower purge, spool weight). The Voron and Mk3
+  do not use them; the XL gets them from its base.
+- **Retraction speed on the Voron** belongs to the printer preset. A Voron filament sets
+  a retraction length only when the material needs one.
+- A variation of another filament is `like:` it and lists only the differences.
+
+`uv run presetgen audit --family F` shows where a family's presets differ from each
+other and from their Prusa base (see "Auditing the source").
 
 ### Layer order
 
@@ -124,15 +157,15 @@ then `printer.variants.<V>.values`.
 Two rules people trip on:
 
 - **A child always beats what it is `like`.** Even a value at the child's family level
-  beats a value in the parent's variant. ASA-CF's `temperature: 265` wins over
-  everything ASA sets for the Voron. `like` copies values only: the child generates
+  beats a value in the parent's variant. PETG-CF's `filament_cost: 40` wins over
+  anything PETG sets, at any level. `like` copies values only: the child generates
   presets only for the printers and variants it lists itself, and `notes` and
-  `calibration` are not inherited.
+  `calibration` are not inherited. A child that must not get one of its parent's values
+  sets it itself; `null` sets a key back to "use the printer's value".
 - **Family-level values (and the printer-file layers) override a Prusa `base`.** A
   value in a family's top-level `values` applies on every printer, including over the
   value Prusa tuned in the XL or Mk3 system preset. Put values tuned for one printer in
-  that printer's block, and only hoist a value to family level when every printer
-  block sets it explicitly.
+  that printer's block.
 
 `uv run presetgen explain NAME [KEY]` shows which layer each value comes from and what
 it overrode.
@@ -143,22 +176,63 @@ it overrode.
 string value, `${name}` is replaced with the var (`$${` gives a literal `${`). An
 undefined var is a build error that names the preset, key and var.
 
-The Voron uses this for its filament start gcode. `printers/voron.yaml` has, once:
+Each printer file has the filament start gcode once, as a template, and every filament
+sets the vars in its printer block:
 
 ```yaml
+# printers/voron.yaml (Klipper)
 filament:
   values:
     end_filament_gcode: ''
     start_filament_gcode: |-
       SET_PRESSURE_ADVANCE ADVANCE=${pressure_advance}
       SET_VELOCITY_LIMIT ACCEL=${max_accel}
+
+# printers/xl.yaml (input shaper firmware)
+filament:
+  values:
+    start_filament_gcode: |-
+      M572 S${pressure_advance} ; pressure advance
+      M142 S${heatbreak_temp} ; heatbreak target temperature
+
+# printers/mk3.yaml (linear advance)
+filament:
+  values:
+    start_filament_gcode: M900 K${pressure_advance} ; linear advance
 ```
 
-and each Voron filament sets `vars: {pressure_advance: ..., max_accel: ...}` in its
-`printers.voron` block, or per variant where the nozzles differ (PET-CF). Keep these
-two names: the Orca output maps them to Orca's own settings. A filament that does not
-use this gcode sets `start_filament_gcode` itself (HTPLA, PP+GF30, Bridge, Easy Nylon
-on the Voron), and then also `filament_start_gcode` in its `orca:` block (see below).
+`pressure_advance` is the one name for pressure advance / linear advance on every
+printer. Keep `pressure_advance` and `max_accel` on the Voron: the Orca output maps
+them to Orca's own settings. A filament that should emit something else can set
+`start_filament_gcode` itself (and then also `filament_start_gcode` in its `orca:`
+block, see below); none does at present.
+
+**Per-nozzle vars.** In a filament preset a var can be a mapping from nozzle diameter
+to value, with an optional `default` for nozzles not listed:
+
+```yaml
+PA6-CF:
+  printers:
+    xl:
+      vars:
+        pressure_advance: {0.25: 0.14, 0.4: 0.05, 0.6: 0.025}
+        heatbreak_temp: 45
+      variants:
+        all: {}
+```
+
+- In a variant with a `nozzle:` (e.g. XL `HF0.6`, Voron `'0.6'`) the var is that
+  nozzle's value; a nozzle with no entry takes `default`, and without one it is a
+  build error.
+- In a variant without a nozzle (`all`: one preset for every nozzle) it becomes a
+  PrusaSlicer conditional on the nozzle the filament's tool has, nozzles in ascending
+  order: `{if nozzle_diameter[filament_extruder_id]==0.25}0.14{elsif ...==0.4}0.05{elsif
+  ...==0.6}0.025{else}0{endif}`. The `{else}` is `default`, or 0.
+- A more specific layer replaces the whole mapping, not single nozzles. To change one
+  nozzle, repeat the others.
+- Use a plain value when it is the same for every nozzle. List only nozzles that are
+  in use. Per-nozzle vars work in filament presets only, and Orca gets the plain value
+  of the variant's nozzle (a per-nozzle var in a Voron `all` variant is an error).
 
 ### OrcaSlicer output
 
@@ -247,9 +321,10 @@ Not done: PA, max flow, retraction.` Print and printer presets get no calibratio
 | command | what it does |
 |---|---|
 | `build [--target T] [--out DIR] [--force]` | Generate every preset. With `--out DIR` it writes the same tree under DIR and touches nothing else (use `--out .cache/build` to inspect). Without it, it writes into `prusaslicer_settings/` and `orcaslicer_presets/user/default/` (see below). `--target prusaslicer` or `--target orca` builds one only. |
-| `diff [--target T] [NAME ...]` | Key-level differences between the preset files on disk and what the source generates. Exits non-zero if any. Run it after every source edit. For an Orca file each difference also says where it comes from in the source. |
+| `diff [--target T] [NAME ...]` | Key-level differences between the preset files on disk and what the source generates. Exits non-zero if any. Run it after every source edit. For an Orca file each difference also says where it comes from in the source; a PrusaSlicer value that comes from the Prusa base (no layer of the source sets it) is marked `(from base: NAME)`. |
 | `status` | Every output (both targets) with its slot, calibration, vars and on-disk state, plus preset files in the managed dirs that presetgen does not manage. |
 | `explain [--kind KIND] NAME [KEY]` | For one preset (PrusaSlicer and Orca, when both have the name), each value (or one key) with the layer it came from and the layers it overrode; vars too. |
+| `audit [NAME ...] [--family F] [--kind K] [--history PATH ...] [--summary]` | Read-only. Per family (or printer-file section): values the source can drop without changing any generated preset, the keys where the family's presets differ, and where presets with a `base:` depart from Prusa's. `--summary` gives counts per block, worst first. See "Auditing the source". |
 | `import FILE --printer P --variant V [--family F] [--base B]` | Print the YAML for an existing preset file, relative to what the layers below that variant already give. Leave out `--family` for a printer preset. |
 | `validate [--target T] [--no-slice] [--system-printer ID=NAME]` | Run every generated preset through the PrusaSlicer CLI to check it loads unchanged, then slice a test cube per printer. The XL has no generated printer preset, so it is only sliced with e.g. `--system-printer 'xl=Original Prusa XL - 5T Input Shaper 0.4 nozzle'`. Orca presets are checked statically (keys, value types, names, parents) since there is no Orca CLI. |
 | `harvest-schema --source DIR [--tag TAG] [--out FILE]` | Rebuild `presetgen/schema/prusaslicer.json` from a PrusaSlicer source checkout and the installed CLI. |
@@ -259,8 +334,11 @@ Not done: PA, max flow, retraction.` Print and printer presets get no calibratio
 The slicer CLI is taken from `PRESETGEN_PRUSASLICER` (a shell command line), else the
 Flatpak, else `prusa-slicer` on PATH.
 
+`diff`, `status` and `build` print one line when Prusa's profiles changed since the last
+build (see "After a PrusaSlicer update").
+
 How `build` treats existing files (it records what it wrote in `source/manifest.json`,
-per target):
+per target, along with the `config_version` of each Prusa bundle a `base:` came from):
 
 - missing: written;
 - unchanged since the last build: overwritten;
@@ -315,8 +393,12 @@ max flowrate, retraction). Then either:
 file). If it is a variation of an existing material, start with `like:` and set only
 what differs. List the printers and variants to generate, e.g.
 `printers: {voron: {vars: {pressure_advance: 0.04, max_accel: 2000}, variants: {'0.4': {}}}}`.
-For XL/Mk3, give a `base:` Prusa preset. Run `diff` (the new preset shows as missing on
-disk), then `build`.
+For XL/Mk3, give a `base:` Prusa preset and the vars of the printer's start gcode
+template (see "Vars and templates"): XL
+`vars: {pressure_advance: {0.25: ..., 0.4: ..., 0.6: ...}, heatbreak_temp: 36}`, Mk3
+`vars: {pressure_advance: ...}`. Take the numbers from the base's start gcode for your
+nozzles, not the gcode itself. Run `diff` (the new preset shows as missing on disk),
+then `build`.
 
 **New nozzle variant.** In the printer file add the slot under `variants`
 (`nozzle`, `suffix`, `condition`), and for the Voron/Mk3 a printer preset under
@@ -324,14 +406,17 @@ disk), then `build`.
 per-nozzle defaults to the printer file's `filament.variants` / `print.variants` if
 useful. Then add the variant to each family's printer block that should get a preset
 for it, with the nozzle-specific values (typically `filament_max_volumetric_speed`).
+A family whose `pressure_advance` is a per-nozzle mapping needs an entry (or `default`)
+for the new nozzle.
 
 **Adopt a preset made in the PrusaSlicer GUI.** Decide its family, printer and
 variant, then run e.g.
 `uv run presetgen import "prusaslicer_settings/filament/Foo @Voron.ini" --family Foo --printer voron --variant 0.4`.
 It prints YAML with only the values that differ from the layers below; paste it in
 (a new family, or under an existing one, with `like:` if that fits), move values to
-the family or printer block where they belong, turn a literal Voron
-`start_filament_gcode` into the two vars, and check with `diff NAME`. The next
+the family or printer block where they belong, turn a literal `start_filament_gcode`
+into the printer's vars (`pressure_advance` per nozzle where it differs), and check
+with `diff NAME`. The next
 `build` takes the file over when it is equivalent.
 
 ### Not managed
@@ -344,7 +429,28 @@ Slic3r/Simplify3D directories are edited by hand as before; presetgen never writ
 
 ### After a PrusaSlicer update
 
-The schema must match the installed PrusaSlicer. With a git checkout of PrusaSlicer
+PrusaSlicer updates Prusa's system profiles (`prusaslicer_settings/vendor/PrusaResearch.ini`)
+on its own, and the XL and Mk3 presets inherit every value the source does not set
+from them. `diff`, `status` and `build` then say so in one line, e.g.
+
+```
+Prusa profiles changed since the last build: PrusaResearch 2.5.18 -> 2.5.20
+```
+
+Run `uv run presetgen diff` to see what Prusa changed in the values you inherit: a
+difference whose new value comes from the base is marked, so "Prusa changed this" is
+told apart from "I changed this":
+
+```
+prusaslicer_settings/print/Normal @XLIS 0.25mm.ini:
+  top_one_perimeter_type: disk 'top' | source 'none'
+      (from base: 0.12mm SPEED @XLIS 0.25)
+```
+
+If a change is not wanted, set the old value in the YAML; otherwise `build`. The
+build records the new version and the notice goes away.
+
+When PrusaSlicer itself is updated, the schema must match the installed PrusaSlicer too. With a git checkout of PrusaSlicer
 (`git clone https://github.com/prusa3d/PrusaSlicer`, tags fetched):
 
 ```
@@ -358,6 +464,58 @@ Use the tag of the installed version (2.9.7 when this was written); `--source` i
 required. The tag must match because
 key sets and types come from the source, defaults from the installed CLI. New keys get PrusaSlicer's defaults, so `diff` should stay clean unless
 a default changed.
+
+### Auditing the source
+
+The source was imported with every value of the old presets reproduced, so it holds
+values nobody chose. `uv run presetgen audit` finds them; it changes nothing. Its output
+has one block per family (and per section of a printer file), in three parts:
+
+- **redundant**: values that can be deleted without changing any generated preset,
+  PrusaSlicer or Orca. Each line gives the location (`file: Family.printers.xl.values.key`)
+  and, under `instead:`, what supplies the value once everything listed is deleted: a
+  lower layer, the Prusa base, or PrusaSlicer's default. `[overridden everywhere]` means the value never reached a preset.
+  Everything listed is safe to delete together, and each block's list is safe on its
+  own; after deleting some blocks, run `audit` again before deleting more. A value whose
+  `instead:` is the base then follows Prusa's future changes, which is the point.
+- **spread**: keys whose value differs between the family's presets (a column per
+  printer/variant), and, for a family that is `like` another, keys where it differs from
+  the parent on the same printer and variant (`parent -> this`). Use it to judge whether
+  the differences are meant. Long values show a prefix, their length and a hash, so equal
+  values look equal.
+- **departures**: for each preset with a `base:`, the keys where it differs from Prusa's
+  system preset, both values, and where the source sets ours. Prusa's value is the one
+  you would get by deleting ours (unless a lower layer of the source sets it too).
+
+With `--history`, a departure that equals the value an older version of the same Prusa
+preset had is marked `= Prusa 2.4.10` (the newest such version): most likely a copy taken
+when the preset was made, not a choice, and a candidate for deletion. Small numbers can
+match an old value by chance; the older the version, the weaker the hint.
+
+```
+uv run presetgen audit --summary --kind filament     # explicit values, redundant, departures (preset x key), = old Prusa
+uv run presetgen audit --family PETG-CF --history prusaslicer_settings/snapshots .cache/prusa-history
+```
+
+`--history` takes files or directories, searched for `PrusaResearch.ini` (PrusaSlicer's
+snapshots) and `PrusaResearch/<version>.ini` (Prusa's profile repositories). Bundles the
+same age as the installed one or newer are ignored, and one that does not parse is
+skipped (the first line of the output counts them). To fetch Prusa's published history
+(about 240 MB: every PrusaResearch version, 0.1.0 to the current one):
+
+```
+mkdir -p .cache/prusa-history && cd .cache/prusa-history
+git clone --depth 1 --filter=blob:none --no-checkout https://github.com/prusa3d/PrusaSlicer-settings.git
+git -C PrusaSlicer-settings sparse-checkout set --no-cone '/live/PrusaResearch/*.ini'
+git -C PrusaSlicer-settings checkout
+git clone --depth 1 --filter=blob:none --no-checkout https://github.com/prusa3d/PrusaSlicer-settings-prusa-fff.git
+git -C PrusaSlicer-settings-prusa-fff sparse-checkout set --no-cone '/PrusaResearch/*.ini'
+git -C PrusaSlicer-settings-prusa-fff checkout
+```
+
+The first repository has versions up to 2.0.x (older PrusaSlicer); the second, the
+current one, from 1.13 on. To refresh, delete `.cache/prusa-history` and run the commands
+again. The files are only read as data.
 
 ### After an OrcaSlicer update
 

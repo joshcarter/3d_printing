@@ -14,7 +14,9 @@ For a printer with an `orca:` block (see source.py):
   parent), then `orca.machine.values`, then the variant's `values`;
 - one process preset, written in native Orca keys.
 
-`${var}` in a native string value takes the PrusaSlicer output's vars. A file holds
+`${var}` in a native string value takes the PrusaSlicer output's vars; a per-nozzle
+var gives the value for the slot's nozzle (an error in a slot without one, since Orca
+cannot evaluate a PrusaSlicer conditional). A file holds
 only the keys generated here (plus `from`, `name`, `version`); Orca fills in the
 rest from its defaults or the parent. Differences look at the generated keys only,
 so keys Orca adds when it saves a preset are ignored. When `build` rewrites a machine
@@ -31,7 +33,7 @@ from pathlib import Path
 from presetgen.orca_map import Mapped, MappingError, map_output
 from presetgen.orca_schema import PRINT_HOST_KEYS, OrcaValue, OrcaValueError, encode, loaded_value
 from presetgen.presetfile import NOTES_HEADER_MARKER, KeyDiff, strip_notes_header
-from presetgen.resolve import BUILTIN, Output, ResolveError, substitute
+from presetgen.resolve import BUILTIN, Output, ResolveError, scalar_vars, substitute
 from presetgen.source import Layer, Printer, Source, like_chain
 
 # Written into every file; Orca only needs it to parse (PresetCollection::load_presets
@@ -111,11 +113,18 @@ def _set(out: OrcaOutput, key: str, value: OrcaValue, why: str) -> None:
     out.origins[key] = why
 
 
-def _mapped(source: Source, ps: Output, label: str, only: set[str] | None = None) -> dict[str, Mapped]:
+def _mapped(source: Source, ps: Output, label: str, vars_: dict, only: set[str] | None = None) -> dict[str, Mapped]:
     try:
-        return map_output(ps.kind, ps.values, ps.vars, label, orca=source.orca_schema, only=only)
+        return map_output(ps.kind, ps.values, vars_, label, orca=source.orca_schema, only=only)
     except MappingError as e:
         raise ResolveError(str(e)) from None
+
+
+def _orca_vars(p: Printer, ps: Output, label: str) -> dict:
+    """The output's vars with per-nozzle ones resolved for its slot's nozzle. Orca gets
+    plain values only: a per-nozzle var in a slot without a nozzle is an error."""
+    return scalar_vars(ps.vars, f"{ps.source_file}: {ps.family or 'printer'} / {p.id} / {ps.variant} (in {label})",
+                       p.slots[ps.variant].nozzle)
 
 
 def resolve_machine(source: Source, p: Printer, variant: str, ps_by_key: dict) -> OrcaOutput:
@@ -126,7 +135,8 @@ def resolve_machine(source: Source, p: Printer, variant: str, ps_by_key: dict) -
                            f"for variant {variant} to map from (printer.variants.{variant})")
     out = OrcaOutput("machine", preset.name, p.id, variant, p.file, ps=ps)
     explicit = {key for key, prov in ps.provenance.items() if prov}  # set by a layer (or generated: notes)
-    _merge(source, out, _mapped(source, ps, out.label, explicit), [p.orca.machine_layer, preset.layer], ps.vars)
+    vars_ = _orca_vars(p, ps, out.label)
+    _merge(source, out, _mapped(source, ps, out.label, vars_, explicit), [p.orca.machine_layer, preset.layer], vars_)
     _set(out, "inherits", preset.inherits, "`inherits:` of the Orca machine preset")
     return out
 
@@ -147,7 +157,8 @@ def resolve_filament(source: Source, p: Printer, ps: Output) -> OrcaOutput:
         block = fam.printers.get(p.id)
         variant = block.variants.get(ps.variant) if block else None
         layers += [x.orca for x in (fam, block, variant) if x is not None and x.orca is not None]
-    _merge(source, out, _mapped(source, ps, out.label), layers, ps.vars)
+    vars_ = _orca_vars(p, ps, out.label)
+    _merge(source, out, _mapped(source, ps, out.label, vars_), layers, vars_)
     _set(out, "inherits", "", "Orca filaments are root presets")
     _set(out, "compatible_printers", _compatible_machines(p, ps.variant, out.label),
          f"the Orca machine(s) for variant {ps.variant} in {p.file}")

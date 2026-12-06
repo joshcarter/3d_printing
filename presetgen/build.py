@@ -2,8 +2,12 @@
 
 Two targets: PrusaSlicer 2 (`prusaslicer.py`) and OrcaSlicer (`orca.py`). The
 manifest records, per target and generated file (path relative to the project
-root), the sha256 of what was written, plus the tool, schema and vendor bundle
-versions. A build of one target leaves the other target's entries alone. Rules:
+root), the sha256 of what was written, plus the tool and schema versions and, per
+target, the `config_version` of each vendor bundle its `base:` presets were resolved
+from (`vendor_bundles: {target: {vendor id: version}}`; an older manifest has one
+`{vendor id: version}` for both targets, or none). `prusa_update_notice` compares
+those with the bundles now installed. A build of one target leaves the other
+target's entries alone. Rules:
 
 - target missing: write;
 - target unchanged since the last build (hash matches the manifest): overwrite;
@@ -81,24 +85,75 @@ def sha256(data: bytes) -> str:
 
 
 def manifest_meta(source: Source) -> dict:
-    bundles = source.system_presets().bundles
     return {
         "tool_version": version("presetgen"),
         "prusaslicer_schema": source.schema.prusaslicer_version,
         "orca_schema": list(source.orca_schema.sources),
-        "vendor_bundles": {b.vendor_id: b.version for b in bundles},
     }
+
+
+def _manifest_data(root: Path) -> dict:
+    path = root / MANIFEST
+    return json.loads(path.read_text()) if path.exists() else {}
 
 
 def load_manifest(root: Path) -> dict[str, dict[str, str]]:
     """{target: {relative path: sha256}} from the last build (empty when there is none)."""
-    path = root / MANIFEST
-    files = json.loads(path.read_text())["files"] if path.exists() else {}
+    files = _manifest_data(root).get("files", {})
     return {t: files.get(t, {}) for t in TARGETS}
 
 
-def save_manifest(source: Source, files: dict[str, dict[str, str]]) -> None:
-    data = {**manifest_meta(source), "files": {t: dict(sorted(files[t].items())) for t in TARGETS}}
+def recorded_bundles(root: Path) -> dict[str, dict[str, str]]:
+    """{target: {vendor id: config_version}} recorded by the last build of each target
+    (empty for a target with no record; an old flat record counts for both targets)."""
+    data = _manifest_data(root).get("vendor_bundles")
+    if not isinstance(data, dict):
+        return {t: {} for t in TARGETS}
+    if all(isinstance(v, str) for v in data.values()):  # old format: {vendor id: version}
+        return {t: dict(data) for t in TARGETS}
+    return {t: dict(data.get(t) or {}) for t in TARGETS}
+
+
+def base_bundles(source: Source, generated: list[Generated], target: str) -> dict[str, str]:
+    """{vendor id: config_version} of the bundles the target's outputs resolve `base:` from
+    (an Orca output counts through the PrusaSlicer output it is mapped from)."""
+    sp = source.system_presets()
+    ids = set()
+    for g in generated:
+        if g.target != target:
+            continue
+        out = g.output.ps if isinstance(g.output, OrcaOutput) else g.output
+        if out is not None and out.base:
+            ids.add(sp.resolve(out.kind, out.base).vendor_id)
+    return {b.vendor_id: b.version for b in sp.bundles if b.vendor_id in ids}
+
+
+def prusa_update_notice(source: Source) -> str | None:
+    """One line when a vendor bundle's config_version differs from the one recorded at the
+    last build, e.g. "Prusa profiles changed since the last build: PrusaResearch 2.5.18 -> 2.5.20"."""
+    recorded = recorded_bundles(source.root)
+    if not any(recorded.values()):
+        return None
+    try:
+        current = {b.vendor_id: b.version for b in source.system_presets().bundles}
+    except (OSError, ValueError):  # a missing or unreadable bundle is reported where a base needs it
+        return None
+    changes = {}
+    for target in TARGETS:
+        for vid, old in recorded[target].items():
+            if vid in current and current[vid] != old:
+                changes.setdefault(vid, f"{vid} {old} -> {current[vid]}")
+    if not changes:
+        return None
+    return "Prusa profiles changed since the last build: " + ", ".join(changes[v] for v in sorted(changes))
+
+
+def save_manifest(source: Source, files: dict[str, dict[str, str]],
+                  bundles: dict[str, dict[str, str]] | None = None) -> None:
+    """Write the manifest; `bundles` per target as in recorded_bundles (default: keep the recorded ones)."""
+    bundles = bundles if bundles is not None else recorded_bundles(source.root)
+    data = {**manifest_meta(source), "vendor_bundles": {t: dict(sorted(bundles[t].items())) for t in TARGETS},
+            "files": {t: dict(sorted(files[t].items())) for t in TARGETS}}
     (source.root / MANIFEST).write_text(json.dumps(data, indent=1) + "\n")
 
 
@@ -129,11 +184,13 @@ def build_targets(source: Source, generated: list[Generated], force: bool = Fals
                   targets: tuple[str, ...] = TARGETS) -> BuildResult:
     """Write the given targets into the slicer dirs under the manifest rules; update the manifest."""
     manifest = load_manifest(source.root)
+    bundles = recorded_bundles(source.root)
     result = BuildResult()
     for target in targets:
         manifest[target] = _build_target(source, [g for g in generated if g.target == target], manifest[target],
                                          force, result)
-    save_manifest(source, manifest)
+        bundles[target] = base_bundles(source, generated, target)
+    save_manifest(source, manifest, bundles)
     return result
 
 

@@ -299,6 +299,39 @@ def test_undefined_var_in_an_orca_template_names_the_preset(project):
         resolve_orca(source, resolve_all(source))
 
 
+PER_NOZZLE_FILAMENT = """\
+    Nz:
+      vars:
+        pressure_advance: {0.4: 0.05, 0.6: 0.025}
+        pa: {0.4: 1500, 0.6: 2500}
+      printers: {p: {variants: {"0.4": {}, "0.6": {}}}}
+    """
+
+
+def test_per_nozzle_vars_reach_orca_as_the_slot_value(project, capsys):
+    make_project(project, {**ORCA_OVERRIDES, "source/filaments/a.yaml": PER_NOZZLE_FILAMENT})
+    outs = orca_outputs(project)
+    n4, n6 = outs[("filament", "Nz @P")].values, outs[("filament", "Nz @P 0.6mm")].values
+    assert n4["pressure_advance"] == ["0.05"] and n4["enable_pressure_advance"] == ["1"]
+    assert n6["pressure_advance"] == ["0.025"]
+    assert n4["filament_start_gcode"] == ["ACCEL=1500"] and n6["filament_start_gcode"] == ["ACCEL=2500"]
+    assert cli.main(["--root", str(project), "explain", "--kind", "filament", "Nz @P", "start_filament_gcode"]) == 0
+    assert cli.main(["--root", str(project), "explain", "Nz @P"]) == 0
+    assert "${pressure_advance} = {0.4: 0.05, 0.6: 0.025}" in capsys.readouterr().out
+
+
+def test_per_nozzle_var_in_an_orca_slot_without_nozzle_is_an_error(project):
+    make_project(project, {**ORCA_OVERRIDES, "source/filaments/a.yaml":
+                           PER_NOZZLE_FILAMENT.replace('{"0.4": {}, "0.6": {}}', "{all: {}}")})
+    source = load_source(project)
+    outputs = resolve_all(source)  # PrusaSlicer gets a conditional
+    assert "{if nozzle_diameter[filament_extruder_id]==0.4}1500" in \
+        next(o for o in outputs if o.name == "Nz @P").values["start_filament_gcode"]
+    with pytest.raises(ResolveError, match=r"Nz / p / all .*Orca filament 'Nz @P'.*var \$\{pa\} = \{0\.4: 1500, 0\.6: 2500\} "
+                                           r"is per nozzle, but this output's variant has no nozzle"):
+        resolve_orca(source, outputs)
+
+
 # --- build and diff ---------------------------------------------------------------------------------
 
 def test_build_writes_both_targets_and_the_manifest_keeps_them_apart(project):

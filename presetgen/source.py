@@ -39,6 +39,67 @@ class SourceError(ValueError):
     pass
 
 
+def scalar_text(v: Value) -> str:
+    """A scalar var as it is substituted: bools as 1/0, whole floats without `.0`."""
+    if isinstance(v, bool):
+        return "1" if v else "0"
+    if isinstance(v, float) and v.is_integer():
+        return str(int(v))
+    return str(v)
+
+
+@dataclass(frozen=True)
+class NozzleMap:
+    """A var whose value depends on the nozzle diameter, e.g. `{0.4: 0.05, 0.6: 0.025}`.
+
+    `entries` are (nozzle, value) in ascending nozzle order; `default` (or None) is
+    used for a nozzle that has no entry.
+    """
+
+    entries: tuple[tuple[float, Value], ...]
+    default: Value | None = None
+
+    def get(self, nozzle: float) -> Value | None:
+        """The value for a nozzle: its entry, else the default, else None."""
+        for n, v in self.entries:
+            if abs(n - nozzle) < 1e-9:
+                return v
+        return self.default
+
+    def __str__(self) -> str:
+        items = [f"{scalar_text(n)}: {scalar_text(v)}" for n, v in self.entries]
+        if self.default is not None:
+            items.append(f"default: {scalar_text(self.default)}")
+        return "{" + ", ".join(items) + "}"
+
+
+def _scalar_var(value: object) -> bool:
+    return isinstance(value, (str, int, float, bool)) and not isinstance(value, datetime.date)
+
+
+def nozzle_map(obj: dict, where: str) -> NozzleMap:
+    """A per-nozzle var: nozzle diameters (numbers > 0) and optionally `default` to values."""
+    entries, default = [], None
+    for key, value in obj.items():
+        if not _scalar_var(value):
+            raise SourceError(f"{where}: {key}: a value must be a string, number or bool, got {value!r}")
+        if key == "default":
+            default = value
+        elif isinstance(key, str):
+            try:
+                float(key)
+            except ValueError:
+                raise SourceError(f"{where}: {key!r}: expected a nozzle diameter (a number) or `default`") from None
+            raise SourceError(f"{where}: {key!r}: write the nozzle diameter as a number, without quotes")
+        elif isinstance(key, bool) or not isinstance(key, (int, float)) or key <= 0:
+            raise SourceError(f"{where}: {key!r}: expected a nozzle diameter (a number > 0) or `default`")
+        else:
+            entries.append((float(key), value))
+    if not entries:
+        raise SourceError(f"{where}: lists no nozzle diameter; use a plain value for every nozzle")
+    return NozzleMap(tuple(sorted(entries)), default)
+
+
 @dataclass
 class Layer:
     """Values and vars set at one place in the source."""
@@ -215,11 +276,17 @@ def _layer(obj: dict, where: str, kind: str, schema: Schema) -> Layer:
     values = _mapping(obj.get("values"), f"{where}.values")
     for key, value in values.items():
         check_value(schema, kind, key, value, f"{where}.values")
-    vars_ = _mapping(obj.get("vars"), f"{where}.vars")
+    vars_ = dict(_mapping(obj.get("vars"), f"{where}.vars"))
     for name, value in vars_.items():
-        if isinstance(value, (dict, list, datetime.date)) or value is None:
-            raise SourceError(f"{where}.vars: {name}: a var must be a string, number or bool")
-    return Layer(where, dict(values), dict(vars_))
+        if isinstance(value, dict):
+            if kind != "filament":
+                raise SourceError(f"{where}.vars: {name}: a per-nozzle var works in filament presets only "
+                                  "(it is rendered with nozzle_diameter[filament_extruder_id])")
+            vars_[name] = nozzle_map(value, f"{where}.vars.{name}")
+        elif not _scalar_var(value):
+            raise SourceError(f"{where}.vars: {name}: a var must be a string, number, bool, "
+                              "or a mapping of nozzle diameter to value")
+    return Layer(where, dict(values), vars_)
 
 
 # Orca keys presetgen writes itself, per Orca kind, and what to use instead.

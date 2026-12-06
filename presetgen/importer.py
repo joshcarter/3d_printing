@@ -38,7 +38,7 @@ def explicit_values(source: Source, kind: str, file_values: dict[str, Value], be
             if k not in skip and not same_value(kind, k, ef[k], eb[k])}
 
 
-def _below(source: Source, layers: list[Layer], where: str) -> dict[str, Value]:
+def _below(source: Source, layers: list[Layer], where: str, nozzle: float | None) -> dict[str, Value]:
     """Merged values of the layers below. A template whose var is only set at the imported
     variant (or not yet at all) is left out, so the file's value is recorded literally."""
     values, vars_, prov, _ = merge(layers)
@@ -46,7 +46,7 @@ def _below(source: Source, layers: list[Layer], where: str) -> dict[str, Value]:
     below = {}
     for k, v in values.items():
         try:
-            below[k] = v if prov[k][-1][0] in system else substitute(v, vars_, f"{where}: {k}")
+            below[k] = v if prov[k][-1][0] in system else substitute(v, vars_, f"{where}: {k}", nozzle)
         except ResolveError:
             continue
     return below
@@ -81,7 +81,7 @@ def import_variant(source: Source, path: Path, family: str | None, printer: str,
         layers, base = family_layers(source, kind, fam, printer, variant, below_variant=True, base=base)
         inherited_notes = block.notes if block.notes is not None else fam.notes
         default_name = f"{family} @{p.labels[kind]}{p.slots[variant].suffix}"
-    below = _below(source, layers, str(path))
+    below = _below(source, layers, str(path), p.slots[variant].nozzle)
     if inherited_notes is None:
         inherited_notes = below.get(NOTES_KEY[kind], "")
 

@@ -12,6 +12,9 @@ Layer order for family F on printer P, variant V (lowest first):
 Printer presets: `base`, then `defaults.yaml` printer layer, then the printer file's
 `printer` layer, then `printer.variants.<V>`. Vars resolve through the same layers;
 `${var}` in string values is substituted afterwards (`$${` is a literal `${`).
+A per-nozzle var (filament presets only) gives the value for the slot's nozzle, or,
+in a slot without a nozzle, a PrusaSlicer conditional on
+nozzle_diameter[filament_extruder_id].
 """
 
 from __future__ import annotations
@@ -24,7 +27,8 @@ from presetgen import codec
 from presetgen.codec import Value
 from presetgen.presetfile import NOTES_HEADER_MARKER, RUNTIME_KEYS, effective_config
 from presetgen.schema import NOTES_KEY
-from presetgen.source import CALIBRATION_STEPS, FAMILY_DIRS, Family, Layer, Source, SourceError, like_chain
+from presetgen.source import (CALIBRATION_STEPS, FAMILY_DIRS, Family, Layer, NozzleMap, Source, SourceError, like_chain,
+                              scalar_text)
 from presetgen.vendor import UnknownPresetError
 
 BUILTIN = "PrusaSlicer built-in default"
@@ -156,20 +160,48 @@ def merge(layers: list[Layer]) -> tuple[dict[str, Value], dict[str, Value], dict
 # --- templates and notes -----------------------------------------------------------
 
 _TEMPLATE = re.compile(r"\$\$\{|\$\{([^}]*)\}")
+NOZZLE_EXPR = "nozzle_diameter[filament_extruder_id]"
+
+# How substitute() renders a per-nozzle var when the output has no nozzle (an `all` slot):
+CONDITIONAL = "conditional"  # a PrusaSlicer {if} over the listed nozzles (filament presets)
+TEXT = "text"  # the map as text, e.g. "{0.4: 0.05, 0.6: 0.025}" (notes)
+ERROR = "error"  # a build error (Orca, which cannot evaluate PrusaSlicer conditionals)
 
 
-def _var_text(v: Value) -> str:
-    if isinstance(v, bool):
-        return "1" if v else "0"
-    if isinstance(v, float) and v.is_integer():
-        return str(int(v))
-    return str(v)
+def nozzle_conditional(m: NozzleMap) -> str:
+    """`{if nozzle_diameter[filament_extruder_id]==0.4}0.05{elsif ...}...{else}<default or 0>{endif}`."""
+    parts = [f"{{{'if' if i == 0 else 'elsif'} {NOZZLE_EXPR}=={scalar_text(n)}}}{scalar_text(v)}"
+             for i, (n, v) in enumerate(m.entries)]
+    return "".join(parts) + f"{{else}}{scalar_text(0 if m.default is None else m.default)}{{endif}}"
 
 
-def substitute(value: Value, vars_: dict[str, Value], where: str) -> Value:
-    """Replace `${name}` in strings (also inside lists); `$${` is a literal `${`."""
+def var_text(name: str, value: Value | NozzleMap, where: str, nozzle: float | None,
+             per_nozzle: str = CONDITIONAL) -> str:
+    """A var as substituted into a string, for an output whose slot has `nozzle` (or None)."""
+    if not isinstance(value, NozzleMap):
+        return scalar_text(value)
+    if nozzle is not None:
+        v = value.get(nozzle)
+        if v is None:
+            raise ResolveError(f"{where}: var ${{{name}}} = {value} has no value for the {scalar_text(nozzle)}mm "
+                               f"nozzle (add `{scalar_text(nozzle)}: ...` or `default: ...`)")
+        return scalar_text(v)
+    if per_nozzle == CONDITIONAL:
+        return nozzle_conditional(value)
+    if per_nozzle == TEXT:
+        return str(value)
+    raise ResolveError(f"{where}: var ${{{name}}} = {value} is per nozzle, but this output's variant has no "
+                       "nozzle; a per-nozzle var needs a variant with `nozzle:` here")
+
+
+def substitute(value: Value, vars_: dict[str, Value | NozzleMap], where: str, nozzle: float | None = None,
+               per_nozzle: str = CONDITIONAL) -> Value:
+    """Replace `${name}` in strings (also inside lists); `$${` is a literal `${`.
+
+    A per-nozzle var gives its value for `nozzle`; without one, see `per_nozzle`.
+    """
     if isinstance(value, list):
-        return [substitute(v, vars_, where) for v in value]
+        return [substitute(v, vars_, where, nozzle, per_nozzle) for v in value]
     if not isinstance(value, str) or "${" not in value:
         return value
 
@@ -179,9 +211,20 @@ def substitute(value: Value, vars_: dict[str, Value], where: str) -> Value:
         name = m.group(1).strip()
         if name not in vars_:
             raise ResolveError(f"{where}: undefined var ${{{name}}} (defined: {', '.join(sorted(vars_)) or 'none'})")
-        return _var_text(vars_[name])
+        return var_text(name, vars_[name], where, nozzle, per_nozzle)
 
     return _TEMPLATE.sub(repl, value)
+
+
+def scalar_vars(vars_: dict[str, Value | NozzleMap], where: str, nozzle: float | None) -> dict[str, Value]:
+    """Vars with per-nozzle ones resolved to the value for `nozzle` (an error without a nozzle)."""
+    out = {}
+    for name, value in vars_.items():
+        if isinstance(value, NozzleMap):
+            var_text(name, value, where, nozzle, ERROR)  # the errors
+            value = value.get(nozzle)
+        out[name] = value
+    return out
 
 
 def calibration_line(cal: dict[str, datetime.date | bool]) -> str:
@@ -212,17 +255,18 @@ def _finish(source: Source, out: Output, layers: list[Layer], notes: str | None)
     """Merge layers, substitute templates, check values, add inherits and notes."""
     kind = out.kind
     values, out.vars, out.provenance, out.var_provenance = merge(layers)
+    nozzle = source.printers[out.printer].slots[out.variant].nozzle
     system = {layer.where for layer in layers if layer.system}
     for key in list(values):
         winner = out.provenance[key][-1][0]
         if winner not in system:  # system presets are taken as they are
-            values[key] = substitute(values[key], out.vars, f"{winner}: {key} (in {out.label})")
+            values[key] = substitute(values[key], out.vars, f"{winner}: {key} (in {out.label})", nozzle)
         try:
             values[key] = codec.canonical_value(source.schema.option(key), values[key])
         except codec.CodecError as e:
             raise ResolveError(f"{winner}: {e} (in {out.label})") from None
     if notes is not None:
-        out.notes = substitute(notes, out.vars, f"{out.source_file}: notes (in {out.label})")
+        out.notes = substitute(notes, out.vars, f"{out.source_file}: notes (in {out.label})", nozzle, TEXT)
     else:  # what the base has, if anything
         out.notes = values.get(NOTES_KEY[kind], "")
     values["inherits"] = out.base or ""

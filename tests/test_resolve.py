@@ -4,7 +4,7 @@ from presetgen.presetfile import NOTES_HEADER_MARKER, strip_notes_header
 from presetgen.resolve import ResolveError, resolve_all
 from presetgen.source import SourceError, load_source
 
-from fixture_project import make_project
+from fixture_project import FILES, make_project
 
 
 def outputs(tmp_path, overrides=None):
@@ -155,3 +155,95 @@ def test_unknown_base(tmp_path):
     src = {"source/filaments/c.yaml": "X:\n  printers: {p: {base: Nope, variants: {all: {}}}}\n"}
     with pytest.raises(ResolveError, match=r"c\.yaml: X / p / all: base: no filament system preset named 'Nope'"):
         outputs(tmp_path, src)
+
+
+# --- per-nozzle vars ----------------------------------------------------------------------
+
+PER_NOZZLE = {"source/filaments/c.yaml": """\
+    Nz:
+      vars:
+        pa: {0.6: 0.025, 0.4: 0.05}
+      printers:
+        p:
+          variants:
+            "0.4": {}
+            "0.6": {}
+            all: {name: Nz all}
+    Dflt:
+      vars:
+        pa: {0.4: 0.05, default: 0.01}
+      printers: {p: {variants: {"0.6": {}, all: {}}}}
+    One:
+      vars:
+        pa: {0.4: 0.05}
+      printers: {p: {variants: {all: {}}}}
+    """}
+COND = "nozzle_diameter[filament_extruder_id]"
+
+
+def test_per_nozzle_var_in_a_nozzle_slot_is_the_plain_value(tmp_path):
+    o = outputs(tmp_path, PER_NOZZLE)
+    assert o[("filament", "Nz @P")].values["start_filament_gcode"] == "PA=0.05"
+    assert o[("filament", "Nz @P 0.6mm")].values["start_filament_gcode"] == "PA=0.025"
+    assert o[("filament", "Dflt @P 0.6mm")].values["start_filament_gcode"] == "PA=0.01"  # no 0.6 entry: default
+    assert str(o[("filament", "Nz @P")].vars["pa"]) == "{0.4: 0.05, 0.6: 0.025}"  # readable, ascending
+
+
+def test_per_nozzle_var_in_an_all_slot_is_a_conditional(tmp_path):
+    o = outputs(tmp_path, PER_NOZZLE)
+    assert o[("filament", "Nz all")].values["start_filament_gcode"] == (
+        f"PA={{if {COND}==0.4}}0.05{{elsif {COND}==0.6}}0.025{{else}}0{{endif}}")
+    assert o[("filament", "Dflt @P")].values["start_filament_gcode"] == (
+        f"PA={{if {COND}==0.4}}0.05{{else}}0.01{{endif}}")
+    assert o[("filament", "One @P")].values["start_filament_gcode"] == f"PA={{if {COND}==0.4}}0.05{{else}}0{{endif}}"
+
+
+def test_per_nozzle_var_replaces_the_whole_map_of_a_lower_layer(tmp_path):
+    src = {"source/filaments/c.yaml": """\
+        Base:
+          vars:
+            pa: {0.4: 0.05, 0.6: 0.025}
+        Kid:
+          like: Base
+          printers:
+            p:
+              vars:
+                pa: {0.4: 0.07}
+              variants: {"0.6": {}}
+        """}
+    with pytest.raises(ResolveError, match=r"Kid @P 0\.6mm.*var \$\{pa\} = \{0\.4: 0\.07\} has no value for the 0\.6mm nozzle"):
+        outputs(tmp_path, src)
+
+
+def test_per_nozzle_var_in_notes_reads_as_the_map(tmp_path):
+    src = {"source/filaments/c.yaml": "One:\n  notes: PA ${pa}\n  vars: {pa: {0.4: 0.05}}\n"
+                                      "  printers: {p: {variants: {all: {}, '0.4': {name: One 0.4}}}}\n"}
+    o = outputs(tmp_path, src)
+    assert o[("filament", "One @P")].notes == "PA {0.4: 0.05}"  # no nozzle: the map as text
+    assert o[("filament", "One 0.4")].notes == "PA 0.05"
+
+
+@pytest.mark.parametrize("vars_, match", [
+    ("{pa: {'0.4': 0.05}}", r"Q\.vars\.pa: '0\.4': write the nozzle diameter as a number, without quotes"),
+    ("{pa: {big: 0.05}}", r"'big': expected a nozzle diameter \(a number\) or `default`"),
+    ("{pa: {0: 0.05}}", r"0: expected a nozzle diameter \(a number > 0\)"),
+    ("{pa: {0.4: [1, 2]}}", r"Q\.vars\.pa: 0\.4: a value must be a string, number or bool"),
+    ("{pa: {0.4: null}}", r"a value must be a string, number or bool"),
+    ("{pa: {default: 0}}", r"lists no nozzle diameter"),
+    ("{pa: [1, 2]}", r"Q\.vars: pa: a var must be a string, number, bool, or a mapping"),
+])
+def test_per_nozzle_var_load_errors(tmp_path, vars_, match):
+    src = {"source/filaments/c.yaml": f"Q:\n  vars: {vars_}\n  printers: {{p: {{variants: {{all: {{}}}}}}}}\n"}
+    with pytest.raises(SourceError, match=match):
+        load_source(make_project(tmp_path, src))
+
+
+@pytest.mark.parametrize("overrides", [
+    {"source/prints/c.yaml": "Q:\n  vars: {pa: {0.4: 1}}\n"},
+    {"source/defaults.yaml": "print:\n  vars: {pa: {0.4: 1}}\n"},
+    {"source/printers/p.yaml": FILES["source/printers/p.yaml"].replace(
+        "values: {gcode_flavor: klipper}", "vars: {pa: {0.4: 1}}\n          values: {gcode_flavor: klipper}")},
+])
+def test_per_nozzle_var_only_in_filament_presets(tmp_path, overrides):
+    with pytest.raises(SourceError, match=r"per-nozzle var works in filament presets only"):
+        load_source(make_project(tmp_path, overrides))

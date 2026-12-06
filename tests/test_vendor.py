@@ -119,7 +119,8 @@ def test_every_inherits_in_the_corpus_resolves(corpus, bundles):
         if pf.values.get("inherits"):
             r = resolve_system_preset(bundles, pf.kind, pf.values["inherits"])
             seen[(pf.kind, pf.values["inherits"])] = r.name
-    assert seen[("filament", "Generic PET")] == "Generic PETG"
+    # A renamed system preset still resolves under its old name.
+    assert resolve_system_preset(bundles, "filament", "Generic PET").name == "Generic PETG"
     assert seen[("printer", "Original Prusa i3 MK3S")] == "Original Prusa i3 MK3S & MK3S+"
     assert len(seen) >= 15
     # Template filaments are addressed with an " @Template" suffix.
