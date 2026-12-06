@@ -76,7 +76,7 @@ PP+GF30:
     filament_vendor: Prusa Polymers
   printers:
     voron:
-      # Pressure advance is an unverified seed (see decisions); accel as for other filled materials.
+      # Pressure advance is an unverified seed (see decisions).
       vars: {pressure_advance: 0.02}
       values:
         bed_temperature: 85

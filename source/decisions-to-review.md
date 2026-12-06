@@ -109,8 +109,8 @@ Your answers, and what they changed:
   their notes. `CLAUDE.md` is corrected.
 - **Voron retraction is the printer's for every filament:** 0.6mm on the 0.4mm nozzle and
   0.8mm on the 0.6mm nozzle (already the Voron printer presets' values). The per-filament
-  overrides are removed: PLA and HTPLA 1mm -> 0.6 / 0.8, `PETG @Voron` and `PETG-CF @Voron`
-  1mm -> 0.6, and **[pick]** `PA6 @Voron` 3mm -> 0.6 / 0.8. PA6's 3mm was the vendor's
+  overrides are removed: PLA and HTPLA 1mm -> 0.6 / 0.8, `PETG @Voron` 1mm -> 0.6
+  (`PETG-CF @Voron` is back at the 0.6 it had before the cleanup), and **[pick]** `PA6 @Voron` 3mm -> 0.6 / 0.8. PA6's 3mm was the vendor's
   number for that filament; I took your answer to cover it because the PA6-CF notes
   record that long nylon retractions clog this hotend. To restore it, put
   `filament_retract_length: 3` back in PA6's Voron block in `source/filaments/nylon.yaml`.
@@ -148,6 +148,12 @@ line. So:
 - Acceleration is the print preset's: Normal 2500 on perimeters and 3000 on infill;
   Slow and Structural 2000, and 1500 on external perimeters. Use Slow or Structural for
   fibre-filled and nylon filaments, as you already do.
+
+## Filament presets removed in the filament cleanup (2026-12-05)
+
+Not mentioned anywhere else in this file: `FlexPLA @Mk3`, `PETG-PLA @XL` and
+`PLA-PETG @XL` were removed. A 3MF project that uses one needs another filament
+selected. They can be restored from git (`git show 388bdcc:"prusaslicer_settings/filament/NAME.ini"`).
 
 ## Questions only you can answer
 
@@ -1063,9 +1069,11 @@ widths and shells are kept (see "Mk3" under printer layers).
 - **[pick] `Normal @XLIS 0.4mm`:** top layers 4 -> 5, solid infill 150 -> 200 mm/s, support
   speed 100 -> 110, overhang speeds 35 / 40% / 60% -> 15 / 25 / 30 mm/s (the 80% band is
   unchanged).
-- **[pick] `Normal @XLIS HF0.6mm`:** speeds (external perimeter 150 -> 140, perimeter
-  170 -> 160, infill 200 -> 160, small perimeter 150 -> 140, solid infill 150 -> 140, top
-  90 -> 110, support 100 -> 110), solid infill acceleration 4000 -> 3000, top infill
+- **[pick] `Normal @XLIS HF0.6mm`** (figures for the 0.25mm base you chose on
+  2026-12-06; the walls are now FASTER than your old preset): layer height 0.30 -> 0.25,
+  external perimeter 150 -> 180, perimeter 170 -> 200, small perimeter 150 -> 170, solid
+  infill 150 -> 190, top 90 -> 110, support 100 -> 120, infill unchanged at 200. Also
+  solid infill acceleration 4000 -> 3000, top infill
   acceleration 1500 -> 2000, overhang speeds 25 / 40% / 60% / 80% -> 15 / 20 / 25 / 50,
   first-layer width 0.75 -> 0.68, top infill width 0.6 -> 0.55, raft expansion 5 -> 3,
   organic support slow angle 30 -> 25 and double-wall diameter 3 -> 8.

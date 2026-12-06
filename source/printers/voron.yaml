@@ -69,7 +69,7 @@ print:
     support_material_bottom_interface_layers: 0
     support_tree_top_rate: 30%
   # Per nozzle: extrusion widths; shells, infill anchors and support gap as on the XL
-  # (0.20mm SPEED @XLIS 0.4 and 0.32mm SPEED @XLIS HF0.6).
+  # (Prusa's SPEED presets for the 0.4 and HF0.6 nozzles).
   variants:
     '0.4':
       values:
