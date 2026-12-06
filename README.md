@@ -23,7 +23,7 @@ source/
   presetgen.yaml          where output goes; which Prusa vendor bundles `base:` names come from
   printers/voron.yaml     nozzle slots, layers under every Voron filament/print preset, Voron printer presets,
                           and the `orca:` block (Orca machines, Orca filament layer, the Orca process)
-  printers/xl.yaml        nozzle slots, layer under every XL filament preset (no printer presets: XL uses Prusa's)
+  printers/xl.yaml        nozzle slots, layers under every XL filament/print preset (no printer presets: XL uses Prusa's)
   printers/mk3.yaml       nozzle slots, layers under every Mk3 filament/print preset, Mk3 printer presets
   filaments/*.yaml        filament families, grouped by material (pla, petg, abs_asa, nylon, flexible, other)
   prints/*.yaml           print families (everyday, functional)
@@ -134,6 +134,15 @@ The source should say what is meant to differ, and nothing else.
 - **Retraction speed on the Voron** belongs to the printer preset. A Voron filament sets
   a retraction length only when the material needs one.
 - A variation of another filament is `like:` it and lists only the differences.
+
+Print presets follow the same idea. `Normal`'s `values` are your style and apply on every
+printer: walls, infill, seams, supports, skirt. On the XL and Mk3 each variant names a Prusa
+SPEED preset as `base:` and adds only deliberate departures; the Voron has no base, so the
+`print:` layer of `printers/voron.yaml` holds the rest (its speeds, accelerations and widths,
+and otherwise the same choices as the XL's Prusa presets). Other print families are `like:`
+Normal or a family built on it and state only their difference; Structural also names
+Prusa's STRUCTURAL preset as its XL `base:`. Each printer's `print:` layer sets the output
+file name; the Mk3's also holds your own Mk3 speeds, widths and shells.
 
 `uv run presetgen audit --family F` shows where a family's presets differ from each
 other and from their Prusa base (see "Auditing the source").

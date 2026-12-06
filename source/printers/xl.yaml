@@ -1,7 +1,8 @@
-# Prusa XL, 5 tool heads, input shaper: nozzle slots and the layer under every XL
-# filament preset (start gcode: pressure advance and heatbreak temperature). Its printer presets are Prusa's system presets, so none are
-# generated here. Filament and print presets use different conditions
-# (filaments match "XL", prints match "XLIS").
+# Prusa XL, 5 tool heads, input shaper: nozzle slots, the layer under every XL
+# filament preset (start gcode: pressure advance and heatbreak temperature) and the
+# one under every XL print preset (output file name). Its printer presets are
+# Prusa's system presets, so none are generated here. Filament and print presets use
+# different conditions (filaments match "XL", prints match "XLIS").
 id: xl
 label:
   filament: XL                  # "PLA @XL"
@@ -36,3 +37,8 @@ filament:
     start_filament_gcode: |-
       M572 S${pressure_advance} ; pressure advance
       M142 S${heatbreak_temp} ; heatbreak target temperature
+
+# Under every XL print preset (above its Prusa `base:`).
+print:
+  values:
+    output_filename_format: '{input_filename_base}_{nozzle_diameter[0]}n_{printing_filament_types}_XLIS.gcode'

@@ -1,359 +1,87 @@
-# Everyday print settings: Normal on all three printers; Detail and Slow are
-# `like: Normal`; Hoffman.
-# Imported from the existing presets with their values unchanged.
+# Everyday print settings: Normal on all three printers, and Slow (`like: Normal`).
+#
+# Normal's `values` are the owner's style, the same on every printer. On the XL and
+# Mk3 each variant takes everything else from a Prusa SPEED preset (`base:`); the
+# Voron takes it from the `print:` layer of printers/voron.yaml. Variants state only
+# what is meant to differ from those.
 
 Normal:
+  values:
+    perimeters: 2
+    fill_density: 15%
+    fill_pattern: rectilinear
+    gap_fill_enabled: false
+    scarf_seam_placement: contours
+    seam_position: nearest
+    staggered_inner_seams: true
+    only_one_perimeter_first_layer: true
+    top_one_perimeter_type: top
+    avoid_crossing_curled_overhangs: true
+    # Supports: only where painted (enforcers), organic, from the build plate.
+    support_material: true
+    support_material_auto: false
+    support_material_buildplate_only: true
+    support_material_style: organic
+    support_material_interface_layers: 2
+    support_material_interface_spacing: 0.3
+    support_material_xy_spacing: 1
+    skirts: 1
+    skirt_distance: 3
+    skirt_height: 2
+    min_skirt_length: 20
   printers:
     voron:
       values:
-        fill_density: 15%
-        fill_pattern: rectilinear
-        perimeters: 2
         small_perimeter_speed: 150
       variants:
         '0.4':
           values:
-            bottom_solid_layers: 4
-            external_perimeter_speed: 150
-            infill_speed: 250
             layer_height: 0.2
+            external_perimeter_speed: 150
             perimeter_speed: 200
+            infill_speed: 250
             solid_infill_speed: 200
             top_solid_infill_speed: 100
-            top_solid_layers: 5
-            travel_speed: 400
-        '0.6':
+        '0.6':                    # layer height: the slicer default, 0.3
           values:
-            external_perimeter_extrusion_width: 0.63
             external_perimeter_speed: 75
-            extrusion_width: 0.68
-            first_layer_extrusion_width: 0.8
-            infill_extrusion_width: 0.68
-            infill_speed: 150
-            perimeter_extrusion_width: 0.68
             perimeter_speed: 150
-            solid_infill_extrusion_width: 0.65
+            infill_speed: 150
             solid_infill_speed: 150
-            support_material_extrusion_width: 0.8
-            top_infill_extrusion_width: 0.6
             top_solid_infill_speed: 75
-            travel_speed: 300
     xl:
       values:
-        min_skirt_length: 20
-        scarf_seam_placement: contours
-        skirt_distance: 3
-        skirt_height: 2
+        wipe_tower_width: 100
       variants:
         '0.25':
           base: 0.12mm SPEED @XLIS 0.25
           values:
-            dont_support_bridges: true
-            fill_density: 20%
-            fill_pattern: gyroid
-            first_layer_extrusion_width: 0.32
-            mmu_segmented_region_max_width: 0
-            skirts: 1
+            perimeters: 3                         # two 0.25mm walls are too thin
             support_material_contact_distance: 0.2
-            wipe_tower_width: 120
+            wipe_tower_width: 120                 # 0.12mm layers: more area for the same purge
         '0.4':
-          values:
-            arc_fitting: emit_center
-            avoid_crossing_curled_overhangs: true
-            bottom_solid_layers: 4
-            bottom_solid_min_thickness: 0.5
-            bridge_acceleration: 1500
-            bridge_speed: 50
-            brim_separation: 0.1
-            default_acceleration: 2500
-            dont_support_bridges: false
-            elefant_foot_compensation: 0.2
-            enable_dynamic_overhang_speeds: true
-            external_perimeter_acceleration: 2500
-            external_perimeter_extrusion_width: 0.45
-            external_perimeter_speed: 170
-            extra_perimeters: false
-            extrusion_width: 0.45
-            fill_density: 15%
-            fill_pattern: rectilinear
-            first_layer_acceleration: 500
-            first_layer_extrusion_width: 0.5
-            first_layer_height: 0.2
-            first_layer_speed: 40
-            gap_fill_enabled: false
-            gap_fill_speed: 120
-            gcode_label_objects: firmware
-            gcode_resolution: 0.008
-            infill_acceleration: 4000
-            infill_anchor: 2
-            infill_anchor_max: 12
-            infill_extrusion_width: 0.45
-            infill_speed: 200
-            layer_height: 0.2
-            max_print_speed: 200
-            only_one_perimeter_first_layer: true
-            ooze_prevention: true
-            output_filename_format: '{input_filename_base}_0.4n_{layer_height}mm_{printing_filament_types}_XLIS_{print_time}.gcode'
-            overhang_speed_0: 35
-            overhang_speed_1: 40%
-            overhang_speed_2: 60%
-            overhang_speed_3: 80%
-            perimeter_acceleration: 3000
-            perimeter_extrusion_width: 0.45
-            perimeter_speed: 170
-            perimeters: 2
-            raft_contact_distance: 0.15
-            raft_first_layer_density: 80%
-            raft_first_layer_expansion: 3.5
-            seam_position: nearest
-            single_extruder_multi_material_priming: false
-            small_perimeter_speed: 170
-            solid_infill_acceleration: 4000
-            solid_infill_below_area: 0
-            solid_infill_extrusion_width: 0.45
-            solid_infill_speed: 150
-            staggered_inner_seams: true
-            standby_temperature_delta: -110
-            support_material: true
-            support_material_auto: false
-            support_material_bottom_interface_layers: 0
-            support_material_extruder: 0
-            support_material_extrusion_width: 0.36
-            support_material_interface_extruder: 0
-            support_material_interface_layers: 2
-            support_material_interface_pattern: auto
-            support_material_interface_spacing: 0.3
-            support_material_interface_speed: 50%
-            support_material_pattern: rectilinear-grid
-            support_material_spacing: 2
-            support_material_speed: 100
-            support_material_style: snug
-            support_material_threshold: 40
-            support_material_with_sheath: false
-            support_material_xy_spacing: 1
-            support_tree_angle_slow: 30
-            support_tree_top_rate: 30%
-            thick_bridges: false
-            thin_walls: false
-            top_fill_pattern: monotoniclines
-            top_infill_extrusion_width: 0.42
-            top_one_perimeter_type: top
-            top_solid_infill_acceleration: 1500
-            top_solid_infill_speed: 100
-            top_solid_layers: 4
-            top_solid_min_thickness: 0.7
-            travel_acceleration: 5000
-            travel_speed: 400
-            travel_speed_z: 12
-            wipe_tower: true
-            wipe_tower_bridging: 8
-            wipe_tower_brim_width: 3
-            wipe_tower_cone_angle: 25
-            wipe_tower_extra_spacing: 150%
-            wipe_tower_width: 100
+          base: 0.20mm SPEED @XLIS 0.4
         HF0.6:
-          values:
-            arc_fitting: emit_center
-            avoid_crossing_curled_overhangs: true
-            bottom_solid_min_thickness: 0.6
-            bridge_acceleration: 1500
-            bridge_speed: 40
-            brim_separation: 0.1
-            default_acceleration: 2500
-            dont_support_bridges: false
-            elefant_foot_compensation: 0.2
-            enable_dynamic_overhang_speeds: true
-            external_perimeter_acceleration: 2500
-            external_perimeter_extrusion_width: 0.68
-            external_perimeter_speed: 150
-            extra_perimeters: false
-            extrusion_width: 0.68
-            fill_density: 30%
-            fill_pattern: gyroid
-            first_layer_acceleration: 500
-            first_layer_extrusion_width: 0.75
-            first_layer_height: 0.2
-            first_layer_speed: 40
-            gap_fill_enabled: false
-            gap_fill_speed: 120
-            gcode_label_objects: firmware
-            infill_acceleration: 4000
-            infill_anchor: 2.5
-            infill_anchor_max: 20
-            infill_extrusion_width: 0.68
-            infill_speed: 200
-            max_print_speed: 200
-            only_one_perimeter_first_layer: true
-            ooze_prevention: true
-            output_filename_format: '{input_filename_base}_0.6n_{layer_height}mm_{printing_filament_types}_XLIS_{print_time}.gcode'
-            overhang_speed_0: 25
-            overhang_speed_1: 40%
-            overhang_speed_2: 60%
-            overhang_speed_3: 80%
-            perimeter_acceleration: 3000
-            perimeter_extrusion_width: 0.68
-            perimeter_speed: 170
-            perimeters: 2
-            raft_contact_distance: 0.25
-            raft_first_layer_density: 80%
-            raft_first_layer_expansion: 5
-            seam_position: nearest
-            single_extruder_multi_material_priming: false
-            small_perimeter_speed: 150
-            solid_infill_acceleration: 4000
-            solid_infill_below_area: 0
-            solid_infill_extrusion_width: 0.68
-            solid_infill_speed: 150
-            staggered_inner_seams: true
-            standby_temperature_delta: -110
-            support_material: true
-            support_material_auto: false
-            support_material_bottom_interface_layers: 0
-            support_material_buildplate_only: true
-            support_material_contact_distance: 0.25
-            support_material_extruder: 0
-            support_material_extrusion_width: 0.55
-            support_material_interface_extruder: 0
-            support_material_interface_layers: 2
-            support_material_interface_pattern: auto
-            support_material_interface_spacing: 0.3
-            support_material_interface_speed: 50%
-            support_material_pattern: rectilinear-grid
-            support_material_spacing: 2
-            support_material_speed: 100
-            support_material_style: organic
-            support_material_threshold: 40
-            support_material_with_sheath: false
-            support_tree_angle_slow: 30
-            support_tree_tip_diameter: 1.2
-            support_tree_top_rate: 30%
-            thick_bridges: false
-            thin_walls: false
-            top_fill_pattern: monotoniclines
-            top_infill_extrusion_width: 0.6
-            top_one_perimeter_type: top
-            top_solid_infill_acceleration: 1500
-            top_solid_infill_speed: 90
-            top_solid_layers: 4
-            top_solid_min_thickness: 0.9
-            travel_acceleration: 5000
-            travel_speed: 400
-            travel_speed_z: 12
-            wipe_tower_bridging: 8
-            wipe_tower_brim_width: 3
-            wipe_tower_cone_angle: 25
-            wipe_tower_extra_spacing: 150%
-            wipe_tower_width: 100
+          base: 0.32mm SPEED @XLIS HF0.6
     mk3:
-      values:
-        bottom_solid_layers: 4
-        top_solid_layers: 4
       variants:
         '0.4':
-          values:
-            avoid_crossing_curled_overhangs: true
-            fill_density: 15%
-            fill_pattern: rectilinear
-            perimeters: 2
-            support_material_buildplate_only: true
-            top_infill_extrusion_width: 0.4
+          base: 0.20mm SPEED @MK3
         '0.6':
+          base: 0.35mm SPEED @0.6 nozzle MK3
           values:
-            bottom_solid_min_thickness: 1
-            bridge_speed: 45
-            # NOTE: this condition matches any printer with a 0.6mm nozzle, not just the Mk3.
-            compatible_printers_condition: nozzle_diameter[0]==0.6
-            elefant_foot_compensation: 0.2
-            external_perimeter_extrusion_width: 0.62
-            extrusion_width: 0.62
-            fill_density: 25%
-            fill_pattern: adaptivecubic
-            first_layer_extrusion_width: 0.65
-            infill_extrusion_width: 0.63
             layer_height: 0.25
-            min_skirt_length: 20
-            output_filename_format: '{input_filename_base} {"[P60,"}{filament_type[0]}{"]"}.gcode'
-            overhang_speed_0: 60
-            overhang_speed_2: 65%
-            perimeter_extrusion_width: 0.62
-            perimeter_speed: 75
-            post_process: /usr/local/bin/ArcWelder --mm-per-arc-segment=1.0 --min-arc-segments=14
-            small_perimeter_speed: 50%
-            solid_infill_extrusion_width: 0.62
-            support_material_extrusion_width: 0.62
-            support_material_spacing: 3
-            support_material_style: organic
-            thin_walls: false
-            top_infill_extrusion_width: 0.62
-            top_solid_min_thickness: 1
-
-Detail:
-  like: Normal
-  values:
-    bottom_solid_layers: 5
-    external_perimeter_extrusion_width: 0.6
-    extrusion_width: 0.62
-    fill_density: 50%
-    fill_pattern: gyroid
-    first_layer_extrusion_width: 0.75
-    infill_extrusion_width: 0.65
-    layer_height: 0.2
-    perimeter_extrusion_width: 0.62
-    perimeters: 3
-    solid_infill_extrusion_width: 0.62
-    support_material_extrusion_width: 0.65
-    top_solid_layers: 4
-  printers:
-    voron:
-      variants:
-        '0.6': {}
 
 Slow:
   like: Normal
-  values:
-    bottom_solid_layers: 5
-    external_perimeter_speed: 50
-    fill_density: 40%
-    fill_pattern: triangles
-    infill_speed: 75
-    perimeter_speed: 75
-    perimeters: 3
-    small_perimeter_speed: 75
-    solid_infill_speed: 75
-    top_solid_infill_speed: 50
-    travel_speed: 300
   printers:
     voron:
+      values:
+        external_perimeter_speed: 50
+        perimeter_speed: 75
+        small_perimeter_speed: 75
+        infill_speed: 75
+        solid_infill_speed: 75
+        top_solid_infill_speed: 50
       variants:
-        '0.4':
-          name: Slow @Voron 0.4mm
-
-Hoffman:
-  values:
-    bottom_solid_layers: 5
-    brim_type: outer_and_inner
-    brim_width: 4
-    external_perimeter_extrusion_width: 0.45
-    external_perimeter_speed: 50
-    extrusion_width: 0.5
-    fill_density: 95%
-    fill_pattern: alignedrectilinear
-    infill_extrusion_width: 0.5
-    infill_speed: 75
-    layer_height: 0.16
-    perimeter_extrusion_width: 0.5
-    perimeter_speed: 50
-    perimeters: 5
-    small_perimeter_speed: 50
-    solid_infill_below_area: 50
-    solid_infill_extrusion_width: 0.5
-    solid_infill_speed: 50
-    support_material_contact_distance: 0.16
-    top_solid_infill_speed: 50
-    top_solid_layers: 5
-    travel_speed: 300
-  printers:
-    voron:
-      variants:
-        '0.4':
-          name: Hoffman @Voron 0.4mm
+        '0.4': {}

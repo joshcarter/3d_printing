@@ -29,73 +29,51 @@ filament:
   values:
     start_filament_gcode: M900 K${pressure_advance} ; linear advance
 
-# Under every Mk3 print preset: accelerations, speeds, supports, seams; then
-# widths and the output file name for the 0.4mm nozzle.
+# Under every Mk3 print preset, above its Prusa `base:`: the output file name and
+# your own Mk3 tuning (slower than Prusa's SPEED presets; widths and shells per nozzle).
 print:
   values:
-    bridge_acceleration: 1000
-    bridge_flow_ratio: 0.95
-    default_acceleration: 1000
-    enable_dynamic_overhang_speeds: true
-    first_layer_acceleration: 1000
-    first_layer_height: 0.2
-    first_layer_speed: 33%
-    gap_fill_enabled: false
-    gap_fill_speed: 25
-    gcode_label_objects: octoprint
-    infill_acceleration: 1250
-    infill_speed: 75
+    output_filename_format: '{input_filename_base}_{nozzle_diameter[0]}n_{printing_filament_types}_Mk3.gcode'
     max_print_speed: 200
-    only_one_perimeter_first_layer: true
+    first_layer_speed: 33%
+    infill_speed: 75
+    solid_infill_speed: 75
+    top_solid_infill_speed: 30
+    support_material_speed: 25
     overhang_speed_1: 50%
     overhang_speed_3: 80%
-    perimeter_acceleration: 800
-    seam_position: nearest
-    single_extruder_multi_material_priming: false
-    skirt_distance: 2
-    solid_infill_below_area: 0
-    solid_infill_speed: 75
-    staggered_inner_seams: true
-    support_material: true
-    support_material_auto: false
-    support_material_extruder: 0
-    support_material_interface_extruder: 0
-    support_material_interface_layers: 2
-    support_material_interface_spacing: 0.5
-    support_material_pattern: rectilinear-grid
-    support_material_speed: 25
-    support_material_threshold: 55
-    support_tree_top_rate: 30%
-    thick_bridges: false
-    top_one_perimeter_type: top
-    top_solid_infill_speed: 30
-    travel_speed: 180
+    bottom_solid_layers: 4
   variants:
     '0.4':
       values:
-        bottom_solid_min_thickness: 0.8
-        bridge_speed: 35
-        dont_support_bridges: false
-        external_perimeter_extrusion_width: 0.42
         external_perimeter_speed: 40
-        extra_perimeters: false
-        extrusion_width: 0.45
-        first_layer_extrusion_width: 0.55
-        infill_extrusion_width: 0.45
-        layer_height: 0.2
-        min_skirt_length: 10
-        output_filename_format: '{input_filename_base} {"[P40,"}{filament_type[0]}{"]"}.gcode'
+        small_perimeter_speed: 40
+        bridge_speed: 35
         overhang_speed_0: 50%
         overhang_speed_2: 60%
-        perimeter_extrusion_width: 0.45
-        scarf_seam_placement: contours
-        small_perimeter_speed: 40
+        external_perimeter_extrusion_width: 0.42
+        first_layer_extrusion_width: 0.55
         solid_infill_extrusion_width: 0.43
         support_material_extrusion_width: 0.55
-        support_material_spacing: 4
-        support_material_style: snug
-        support_material_xy_spacing: 1
+        top_solid_layers: 4
         top_solid_min_thickness: 0.8
+        bottom_solid_min_thickness: 0.8
+    '0.6':
+      values:
+        perimeter_speed: 75
+        small_perimeter_speed: 50%
+        bridge_speed: 45
+        overhang_speed_0: 60
+        overhang_speed_2: 65%
+        extrusion_width: 0.62
+        external_perimeter_extrusion_width: 0.62
+        perimeter_extrusion_width: 0.62
+        infill_extrusion_width: 0.63
+        solid_infill_extrusion_width: 0.62
+        top_infill_extrusion_width: 0.62
+        support_material_extrusion_width: 0.62
+        top_solid_min_thickness: 1
+        bottom_solid_min_thickness: 1
 
 # The Mk3 printer presets.
 printer:

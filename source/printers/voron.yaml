@@ -27,79 +27,80 @@ filament:
       SET_PRESSURE_ADVANCE ADVANCE=${pressure_advance}
       SET_VELOCITY_LIMIT ACCEL=${max_accel}
 
-# Under every Voron print preset: accelerations, supports, seams, skirt; then
-# extrusion widths and the output file name per nozzle.
+# Under every Voron print preset. The Voron has no Prusa preset underneath, so this
+# layer holds everything a print preset needs that is not the slicer default: the
+# machine's own speeds, accelerations and widths, and otherwise the same choices the
+# XL's Prusa presets make. Style (infill, seams, supports, skirt) is Normal's.
 print:
   values:
-    avoid_crossing_curled_overhangs: true
-    bottom_solid_min_thickness: 0.7
-    bridge_acceleration: 1500
-    bridge_flow_ratio: 0.95
-    bridge_speed: 45
-    brim_separation: 0.1
-    default_acceleration: 2500
-    dont_support_bridges: false
-    enable_dynamic_overhang_speeds: true
-    external_perimeter_acceleration: 2500
-    extra_perimeters: false
-    first_layer_acceleration: 500
-    first_layer_height: 0.2
-    gap_fill_enabled: false
-    gap_fill_speed: 0
-    gcode_label_objects: octoprint
-    infill_acceleration: 3000
+    output_filename_format: '{input_filename_base}_{nozzle_diameter[0]}n_{printing_filament_types}_Voron.gcode'
+    # Klipper: object cancellation ([exclude_object]); arcs stay off.
+    gcode_label_objects: firmware
+    # Speeds within Klipper's max_velocity (300).
     max_print_speed: 200
-    min_skirt_length: 20
-    only_one_perimeter_first_layer: true
+    travel_speed: 300
+    bridge_speed: 45
+    support_material_speed: 75
+    enable_dynamic_overhang_speeds: true
     overhang_speed_0: 40
     overhang_speed_1: 50
     overhang_speed_2: 70%
     overhang_speed_3: 80%
+    # Accelerations within Klipper's max_accel (4000). PrusaSlicer sends them as M204.
+    default_acceleration: 2500
+    external_perimeter_acceleration: 2500
     perimeter_acceleration: 2500
-    scarf_seam_placement: contours
-    seam_position: nearest
-    single_extruder_multi_material_priming: false
-    skirt_distance: 2
-    skirt_height: 2
+    infill_acceleration: 3000
     solid_infill_acceleration: 3000
+    top_solid_infill_acceleration: 1000
+    bridge_acceleration: 1500
+    first_layer_acceleration: 500
+    travel_acceleration: 4000
+    # As on the XL.
+    first_layer_height: 0.2
+    brim_separation: 0.1
+    dont_support_bridges: false
+    extra_perimeters: false
+    infill_overlap: 15%
     solid_infill_below_area: 0
-    staggered_inner_seams: true
-    support_material: true
-    support_material_auto: false
-    support_material_buildplate_only: true
-    support_material_extruder: 0
-    support_material_interface_extruder: 0
-    support_material_interface_layers: 2
-    support_material_interface_spacing: 0.5
-    support_material_pattern: rectilinear-grid
-    support_material_spacing: 4
-    support_material_speed: 75
-    support_material_style: organic
-    support_material_threshold: 55
-    support_material_xy_spacing: 1
-    support_tree_top_rate: 30%
     thick_bridges: false
     top_fill_pattern: monotoniclines
-    top_one_perimeter_type: top
-    top_solid_infill_acceleration: 1000
-    top_solid_min_thickness: 0.7
-    # NOTE: 5000 is above the Klipper max_accel ceiling of 4000 (CLAUDE.md).
-    travel_acceleration: 5000
+    support_material_bottom_interface_layers: 0
+    support_tree_top_rate: 30%
+  # Per nozzle: extrusion widths; shells, infill anchors and support gap as on the XL
+  # (0.20mm SPEED @XLIS 0.4 and 0.32mm SPEED @XLIS HF0.6).
   variants:
     '0.4':
       values:
-        external_perimeter_extrusion_width: 0.42
         extrusion_width: 0.45
+        external_perimeter_extrusion_width: 0.42
+        perimeter_extrusion_width: 0.45
         first_layer_extrusion_width: 0.55
         infill_extrusion_width: 0.45
-        output_filename_format: '{input_filename_base} {"[V40,"}{filament_type[0]}{"]"}.gcode'
-        perimeter_extrusion_width: 0.45
         solid_infill_extrusion_width: 0.43
-        support_material_extrusion_width: 0.55
         top_infill_extrusion_width: 0.4
+        support_material_extrusion_width: 0.55
+        top_solid_layers: 5
+        top_solid_min_thickness: 0.7
+        bottom_solid_min_thickness: 0.5
+        infill_anchor: 2
+        infill_anchor_max: 12
     '0.6':
       values:
-        output_filename_format: '{input_filename_base} {"[V60,"}{filament_type[0]}{"]"}.gcode'
+        extrusion_width: 0.68
+        external_perimeter_extrusion_width: 0.63
+        perimeter_extrusion_width: 0.68
+        first_layer_extrusion_width: 0.8
+        infill_extrusion_width: 0.68
+        solid_infill_extrusion_width: 0.65
+        top_infill_extrusion_width: 0.6
+        support_material_extrusion_width: 0.8
+        top_solid_layers: 4
+        top_solid_min_thickness: 0.9
+        bottom_solid_min_thickness: 0.6
+        infill_anchor: 2.5
+        infill_anchor_max: 20
+        support_material_contact_distance: 0.25
 
 # The Voron printer presets.
 printer:
@@ -240,9 +241,10 @@ orca:
     name: Normal @Voron
     inherits: 0.20mm Standard @Voron
     values:
-      bottom_shell_layers: 4
-      bottom_shell_thickness: 0.7
+      bottom_shell_layers: 3
+      bottom_shell_thickness: 0.5
       bridge_acceleration: 1500
+      bridge_flow: 1
       bridge_speed: 45
       brim_type: outer_only
       brim_width: 0
@@ -255,10 +257,11 @@ orca:
       fuzzy_skin: none
       fuzzy_skin_point_distance: 0.8
       fuzzy_skin_thickness: 0.3
-      gcode_label_objects: false
-      infill_anchor: 600%
-      infill_anchor_max: 50
+      gcode_label_objects: true
+      infill_anchor: 2
+      infill_anchor_max: 12
       infill_combination: true
+      infill_wall_overlap: 15%
       initial_layer_infill_speed: 60
       initial_layer_line_width: 0.55
       initial_layer_speed: 30
@@ -289,16 +292,16 @@ orca:
       reduce_infill_retraction: false
       resolution: 0
       seam_position: nearest
+      skirt_distance: 3
       skirt_height: 2
       skirt_loops: 1
       small_perimeter_speed: 100
       sparse_infill_acceleration: 3000
       sparse_infill_pattern: rectilinear
       staggered_inner_seams: true
-      support_base_pattern: rectilinear-grid
-      support_base_pattern_spacing: 4
-      support_interface_bottom_layers: -1
+      support_interface_bottom_layers: 0
       support_interface_pattern: rectilinear
+      support_interface_spacing: 0.3
       support_interface_speed: 75
       support_line_width: 0.55
       support_object_xy_distance: 1
@@ -311,8 +314,8 @@ orca:
       top_shell_thickness: 0.7
       top_surface_acceleration: 1000
       top_surface_speed: 75
-      travel_acceleration: 5000
-      travel_speed: 400
+      travel_acceleration: 4000
+      travel_speed: 300
       tree_support_branch_angle: 40
       tree_support_branch_diameter: 2
       wall_loops: 2

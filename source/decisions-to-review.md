@@ -18,6 +18,9 @@ How to read it:
 The first three sections cover what applies across materials. The per-material
 sections after them hold the detail.
 
+The print presets were cleaned up a day later; their part starts at the heading
+"Print presets (2026-12-06)" near the end of this file.
+
 ## Rules that were applied everywhere
 
 - **Your own tuning was kept.** On the XL and Mk3 a value was changed only if it equalled
@@ -944,3 +947,306 @@ Kept different on purpose: `filament_retract_length` 3 (Prusa 2.5), temperature 
   and Prusa's PC Blend values apply.
 - **Evolv**: what is the product? `filament_type` is PVB, but every other setting is a
   BVOH-type soluble support.
+
+# Print presets (2026-12-06)
+
+The same sweep for print presets. `Normal` now holds your style once, for every printer;
+on the XL and Mk3 each Normal preset sits on a Prusa SPEED preset (`base:`) and follows
+it for everything else, the Mk3's `print:` layer keeps your own Mk3 tuning, and the
+Voron's `print:` layer carries the rest for the Voron. Every other family is `like:`
+Normal or a family built on it. The print source went from 688 explicit values to 239
+(Normal 257 -> 38, Structural + Voron parts + Tensile test 156 -> 21, the Mk3 `print:`
+layer 60 -> 36); the two print files went from 590 to 150 lines.
+
+Same tags as above: **[pick]** a choice between alternatives with no strong reason,
+**[fix]** a stale Prusa copy, a leftover slicer default or a plain mistake.
+
+## Normal: the bases
+
+- `Normal @XLIS 0.25mm`: `0.12mm SPEED @XLIS 0.25` (unchanged).
+- `Normal @XLIS 0.4mm`: `0.20mm SPEED @XLIS 0.4` (same 0.20mm layer height as before).
+- **[pick]** `Normal @XLIS HF0.6mm`: `0.32mm SPEED @XLIS HF0.6`. The preset never set a
+  layer height, so it printed at the slicer default 0.30mm; Prusa has HF0.6 SPEED presets
+  at 0.25, 0.32 and 0.40 and 0.32 is the nearest. Layer height 0.30 -> 0.32. The
+  alternative is `0.25mm SPEED @XLIS HF0.6` (Prusa's default for that printer).
+- `Normal @Mk3 0.4mm`: `0.20mm SPEED @MK3` (same layer height).
+- **[pick]** `Normal @Mk3 0.6mm`: `0.35mm SPEED @0.6 nozzle MK3`, the only SPEED preset
+  Prusa has for a 0.6 nozzle on the Mk3. Your layer height 0.25 is kept on top of it.
+
+## Normal: your style, now the same on every printer
+
+These are Normal's family values and apply on all three printers. Most were already
+the same everywhere; where they were not, one was picked.
+
+- Kept as they were everywhere: 2 perimeters, gap fill off, scarf seams on contours,
+  staggered inner seams, seam "nearest", one perimeter on the first layer, one perimeter
+  on top surfaces, supports only where painted (enforcers), 2 support interface layers,
+  min skirt length 20, skirt 2 layers high.
+- **[pick] Infill 15% rectilinear everywhere.** Four of the seven Normal presets had it
+  (`Normal @Voron`, `Normal @Voron 0.6mm`, `Normal @XLIS 0.4mm`, `Normal @Mk3 0.4mm`), and
+  you set both Voron presets to it on 2026-04-24 (the 0.6mm one from 50% gyroid). The
+  alternatives that existed: 20% gyroid on `Normal @XLIS 0.25mm` (2026-04-13), 30% gyroid
+  on `Normal @XLIS HF0.6mm` (2026-11-27), 25% adaptive cubic on `Normal @Mk3 0.6mm`. Those
+  three change to 15% rectilinear.
+- **[pick] Supports organic.** Was organic on the Voron, `Normal @XLIS HF0.6mm` and
+  `Normal @Mk3 0.6mm`, snug on `Normal @XLIS 0.25mm`, `Normal @XLIS 0.4mm` and
+  `Normal @Mk3 0.4mm`. Organic was chosen on purpose three times; snug was set on purpose
+  only on the Mk3 0.4mm (the XL's snug is Prusa's). With organic supports PrusaSlicer
+  ignores the support pattern, its spacing and the sheath (checked by slicing), so those
+  are no longer set anywhere (rectilinear-grid with spacing 4, 3 or 2 before).
+- **[pick] Supports from the build plate only.** Was on for the Voron, `Normal @XLIS HF0.6mm`
+  and `Normal @Mk3 0.4mm` (and Durable and Voron parts); off for `Normal @XLIS 0.25mm`,
+  `Normal @XLIS 0.4mm` and `Normal @Mk3 0.6mm`.
+- **[pick] Support interface spacing 0.3mm** (was 0.5 on the Voron and Mk3, 0.3 on the
+  XL 0.4 and HF0.6, 0.2 on the XL 0.25).
+- **[pick] Support XY distance 1mm** (was 1mm on the Voron, XL 0.4 and Mk3 0.4; 150% on the
+  XL 0.25, 50% on the XL HF0.6 and the Mk3 0.6).
+- **[pick] Avoid crossing curled overhangs on** everywhere: was off on `Normal @XLIS 0.25mm`
+  and `Normal @Mk3 0.6mm`.
+- **[pick] Skirt: 1 loop, 3mm from the object.** Was 2mm on the Voron and Mk3, 3mm on the
+  XL. On the Mk3 the skirt height goes 1 -> 2 layers and `Normal @Mk3 0.4mm`'s minimum
+  skirt length 10 -> 20, as elsewhere. (The XL Normal presets keep the skirt they had;
+  Prusa's XL presets have none.)
+- On `Normal @XLIS 0.25mm`, which already followed Prusa: seam aligned -> nearest,
+  staggered inner seams off -> on, gap fill on -> off, support interface layers 3 -> 2.
+- On `Normal @Mk3 0.6mm`: scarf seams off -> on, perimeters 3 -> 2 (the 3 was the slicer
+  default; the preset never set it).
+- **[pick]** `Normal @XLIS 0.25mm` `dont_support_bridges` on -> off (Prusa's value and
+  every other Normal preset's).
+
+## Normal: dropped from the XL and Mk3 (they follow Prusa now)
+
+You said most other differences on the XL are accidental, so the XL now follows Prusa
+for everything that is not your style. On the Mk3 a value was dropped only if it was a
+stale Prusa copy, a leftover default, or now set by Normal's style; your own Mk3 speeds,
+widths and shells are kept (see "Mk3" under printer layers).
+
+- **[fix]** Stale copies of old Prusa values: `Normal @XLIS 0.4mm` bottom layers 4 -> 3
+  (Prusa 2.0.6), raft first-layer density 80% -> 90% (2.4.2) and expansion 3.5 -> 3
+  (2.3.4), support width 0.36 -> 0.4 (2.2.15); `Normal @XLIS HF0.6mm` raft density 80% ->
+  90%; `Normal @XLIS 0.25mm` first-layer width 0.32 -> 0.3 (2.5.9) and
+  `mmu_segmented_region_max_width` 0 -> 5 (2.4.14); on the Mk3, first-layer acceleration
+  1000 -> 800 (1.3.9) and infill acceleration 1250 -> 1000 (1.1.1).
+- **[fix]** Slicer defaults the old XL 0.4 and HF0.6 presets had for settings they never
+  set, now Prusa's: infill/perimeter overlap 25% -> 15%, first-layer infill speed
+  0 -> 100 (0.4) / 70 (HF0.6), speed over bridges 0 -> 50% (0.4), short-travel
+  acceleration 0 -> 250, `mmu_segmented_region_max_width` 0 -> 5. On `Normal @XLIS HF0.6mm`
+  the wipe tower was off (the default) and is now on, as on the 0.4.
+- **[pick] `Normal @XLIS 0.4mm`:** top layers 4 -> 5, solid infill 150 -> 200 mm/s, support
+  speed 100 -> 110, overhang speeds 35 / 40% / 60% -> 15 / 25 / 30 mm/s (the 80% band is
+  unchanged).
+- **[pick] `Normal @XLIS HF0.6mm`:** speeds (external perimeter 150 -> 140, perimeter
+  170 -> 160, infill 200 -> 160, small perimeter 150 -> 140, solid infill 150 -> 140, top
+  90 -> 110, support 100 -> 110), solid infill acceleration 4000 -> 3000, top infill
+  acceleration 1500 -> 2000, overhang speeds 25 / 40% / 60% / 80% -> 15 / 20 / 25 / 50,
+  first-layer width 0.75 -> 0.68, top infill width 0.6 -> 0.55, raft expansion 5 -> 3,
+  organic support slow angle 30 -> 25 and double-wall diameter 3 -> 8.
+- **[fix] `Normal @Mk3 0.4mm` and `Normal @Mk3 0.6mm`**, slicer defaults the old presets
+  had for settings they never set, now Prusa's: elephant-foot compensation 0 -> 0.2, brim
+  gap 0 -> 0.1, top pattern monotonic -> monotonic lines, infill/perimeter overlap
+  25% -> 15%, infill anchors 600%/50 -> 2.5/12 (0.6mm: 2.5/15), raft gap 0.1 -> 0.2
+  (0.6mm: 0.25), Z travel 0 -> 12 mm/s, support interface speed 100% -> 80%, support
+  bottom interface layers "same as top" -> 0, organic-support branch settings Prusa's.
+  On `Normal @Mk3 0.6mm` also: external perimeter 50% of 75 -> 35 mm/s, support gap
+  0.2 -> 0.25, extra perimeters on -> off, `dont_support_bridges` on -> off.
+- Dormant either way (listed so the diff makes sense): support pattern, spacing, sheath
+  and threshold (organic supports, enforcers only), the Mk3 wipe tower (single nozzle),
+  `thin_walls` (the Arachne wall generator ignores it), gap fill speed (gap fill off).
+
+## Slow
+
+- **[pick]** `Slow @Voron` (was `Slow @Voron 0.4mm`) is now Normal with slower speeds and
+  nothing else: perimeters 3 -> 2, infill 40% triangles -> Normal's 15% rectilinear,
+  bottom layers 5 -> 3. Its speeds are unchanged (external perimeter 50, perimeter, small
+  perimeter, infill and solid infill 75, top 50); travel stays 300. It also gets every
+  Voron change below.
+
+## Printer layers
+
+### Voron (`print:` in `source/printers/voron.yaml`)
+
+The layer keeps the Voron's own speeds, accelerations and widths. Your style moved to
+Normal. For everything else the question was "why would the Voron differ from the XL's
+Normal?", and where there was no answer it now matches the XL. Applies to every Voron
+print preset.
+
+- **[fix] Travel acceleration 5000 -> 4000.** Klipper's `max_accel: 4000` is only the
+  startup value: PrusaSlicer sends `M204 S5000` before each travel and Klipper takes it,
+  so the Voron really did travel at 5000. Now 4000, the value the config calls the ceiling.
+- **[fix] Travel speed 400 -> 300** (0.4mm nozzle; the 0.6 already had 300). Klipper's
+  `max_velocity` is 300, so the printer never went faster; the time estimate now agrees.
+- **[pick] Object labels: OctoPrint comments -> firmware.** `printer.cfg` has
+  `[exclude_object]`; with "firmware" PrusaSlicer writes Klipper's `EXCLUDE_OBJECT_DEFINE`
+  and `EXCLUDE_OBJECT_START/END`, so Mainsail can cancel single objects (checked in a
+  sliced file).
+- **[pick] Shells as Prusa's XL presets have them for that nozzle.** 0.4mm: bottom layers
+  4 -> 3, minimum bottom thickness 0.7 -> 0.5mm (top 5 layers / 0.7mm unchanged). 0.6mm:
+  top layers 3 -> 4, minimum top 0.7 -> 0.9mm, minimum bottom 0.7 -> 0.6mm.
+- **[pick] Infill/perimeter overlap 25% -> 15%**, infill anchors 600% / 50mm -> 2 / 12mm
+  (0.4) and 2.5 / 20mm (0.6), support bottom interface layers "same as top" (2) -> 0,
+  support gap at 0.6mm 0.2 -> 0.25mm, bridge flow 0.95 -> 1. All are the XL's values; the
+  Voron's were slicer defaults or Mk3 copies.
+- Moved to Normal (no change): seams, gap fill, supports, skirt, first-layer and top
+  perimeter options, curled-overhang avoidance. Moved from Normal to this layer (no
+  change): the 0.6mm extrusion widths.
+- Removed, no effect on a single-nozzle printer: support extruder 0 (now the default 1,
+  the same nozzle), single-extruder MMU priming off.
+
+### Mk3 (`print:` in `source/printers/mk3.yaml`)
+
+60 values -> 36: the output file name and your own Mk3 tuning, which applies to every
+Mk3 print preset on top of its Prusa base. Each old value was checked against the history
+of Prusa's SPEED and QUALITY Mk3 presets: none of the speeds, widths or shells below was
+ever Prusa's for those presets, so they are yours and stay.
+
+- Kept (yours): first layer 33%, infill and solid infill 75, top 30, support 25 mm/s,
+  max print speed 200, overhang speeds 50% / 50% / 60% / 80% (0.4) and 60 / 50% / 65% /
+  80% (0.6), bridges 35 (0.4) / 45 (0.6), external and small perimeters 40 (0.4),
+  perimeters 75 and small perimeters 50% (0.6), widths (0.42 / 0.55 / 0.43 / 0.55 at 0.4;
+  0.62-0.63 at 0.6), 4 top and bottom layers (0.4) and 4 bottom layers (0.6), minimum
+  shells 0.8mm (0.4) and 1mm (0.6).
+- **[fix] Dropped as stale Prusa copies:** first-layer acceleration 1000 -> 800 (Prusa
+  1.3.9), infill acceleration 1250 -> 1000 (Prusa 1.1.1).
+- Dropped because they equal the Prusa base (no change): bridge, default and perimeter
+  accelerations, bridge flow 0.95, first-layer height, travel 180, solid-infill threshold,
+  `thick_bridges`, extra perimeters off (0.4).
+- Dropped as now set by Normal's style: seams, supports, gap fill, skirt (minimum length
+  10 -> 20 on the 0.4mm), first-layer and top perimeter options. Dropped as dormant: gap
+  fill speed, support threshold, support pattern and spacing, MMU priming, support extruder.
+
+### XL (`print:` in `source/printers/xl.yaml`)
+
+New, holding only the output file name.
+
+## Output file names
+
+**[pick]** One format per printer, in the printer's `print:` layer:
+`{input_filename_base}_{nozzle_diameter[0]}n_{printing_filament_types}_XLIS.gcode`, with
+`Voron` or `Mk3` in place of `XLIS`. Sliced and checked: `part_0.4n_PETG-CF_Voron.gcode`,
+`part_0.6n_PETG_Voron.gcode`, `part_0.4n_PLA_Mk3.gcode`, `part_0.6n_PLA_Mk3.gcode`,
+`part_0.25n_PLA_XLIS.bgcode`, `part_0.4n_PLA_XLIS.bgcode`, `part_0.6n_PLA_XLIS.bgcode` (the
+XL writes binary G-code, so PrusaSlicer swaps the extension). Before:
+
+- Voron and Mk3: `part [V40,PETG].gcode` style (`V40`, `V60`, `P40`, `P60`).
+- XL: `part_0.4n_0.2mm_PETG_XLIS_1h2m.gcode` (layer height and print time dropped).
+- `Tensile test 0.4mm`: `Tensile test/Brand PETG.gcode`, a subfolder per test series; now
+  the common Voron name. `Tensile test @XLIS 0.4mm` also had the old XL format.
+
+## Removed
+
+- **Arc Welder** post-processing, from `Normal @Mk3 0.6mm` and `Voron parts @Mk3 0.4mm`
+  (the only two that had it).
+- **Presets:** `Detail @Voron 0.6mm`, `Hoffman @Voron 0.4mm`, `Durable @XLIS 0.4mm`, as you
+  asked. `build` deletes their files.
+
+## Renamed
+
+Every preset now has the default name (`<Family> @<Printer><slot>`). A 3MF project that
+names an old preset needs it re-selected.
+
+- `Slow @Voron 0.4mm` -> `Slow @Voron`.
+- `Structural` -> `Structural @XLIS 0.4mm`.
+- `Tensile test 0.4mm` -> `Tensile test @Voron`.
+- New: `Structural @Voron`, `Structural @Mk3 0.4mm`.
+- **[fix]** `Normal @Mk3 0.6mm` was compatible with any printer with a 0.6mm nozzle
+  (`nozzle_diameter[0]==0.6`), so it showed up for the Voron 0.6mm and the XL. It now uses
+  the Mk3 0.6mm slot condition. Name unchanged.
+
+## Structural
+
+**Design** (`source/prints/functional.yaml`): `like: Normal`, so your style carries over,
+with 4 perimeters, 40% gyroid, 5 top and 5 bottom layers (the Voron print guide's
+numbers). On the XL its variant takes `0.20mm STRUCTURAL @XLIS 0.4` as `base:`, so the
+slower walls come from Prusa (external perimeters 45, perimeters 80, infill 120,
+external-perimeter acceleration 1500); `explain` confirms every speed and acceleration
+there comes from that base. The Voron states the same speeds itself (it has no base); its
+layer already gives STRUCTURAL's other accelerations (perimeters 2500, solid infill 3000,
+top 1000). The Mk3 adds nothing: your Mk3 speeds (walls 40/60, infill 75, 800 mm/s²) are
+already below the XL's STRUCTURAL.
+
+- **New presets:** `Structural @Voron` and `Structural @Mk3 0.4mm`.
+- **Renamed:** `Structural` -> `Structural @XLIS 0.4mm`; its own compatibility condition
+  (any XLIS with a 0.4 nozzle) is replaced by the slot condition (same printers).
+- **[pick] What the XL preset does differently now:** it was the tensile-test setting
+  (7 perimeters, 100% rectilinear, bottom 4 layers) and becomes 4 perimeters, 40% gyroid,
+  5 bottom layers; it takes Normal's style (seam aligned -> nearest, staggered seams, scarf
+  seams, gap fill off, organic supports from the build plate, skirt 2 loops -> 1 at 3mm).
+  Its `wipe_tower: false` is dropped, so the wipe tower is on (as Prusa's preset has it)
+  with Normal's 100mm width.
+
+## Voron parts
+
+`like: Structural`, adding only the guide's forced 0.4mm width: general, external
+perimeter, perimeter, infill, solid infill and top infill widths, the six the old preset
+set. First-layer and support widths are not forced: the old preset left them at the
+printer's (0.5 XL, 0.55 Mk3), the guide's forced width is about the part's walls, and a
+wider first layer sticks better. Presets: `Voron parts @XLIS 0.4mm`, `Voron parts @Mk3 0.4mm`.
+
+- `Voron parts @XLIS 0.4mm`: speeds now STRUCTURAL's (external perimeter 50 -> 45,
+  perimeter 100 -> 80, small perimeter 50 -> 45). **[fix]** automatic supports -> only
+  where painted (Normal's); top layers 4 -> 5 and bottom 4 -> 5 (the guide's 5 was not set
+  on the XL); fill angle 90 -> 45, wipe tower width 150 -> 100, scarf seams off -> on,
+  skirt height 1 -> 2, organic supports and Normal's support spacing. Stale or default:
+  raft 80%/3.5 -> 90%/3, first-layer infill speed 0 -> 100, over-bridge speed 0 -> 50%,
+  short-travel acceleration 0 -> 250, `mmu_segmented_region_max_width` 0 -> 5.
+- `Voron parts @Mk3 0.4mm`: now has `0.20mm SPEED @MK3` under it (through Normal) and
+  your Mk3 tuning on top; changes are the forced widths (0.42-0.45 -> 0.4), and the Mk3 and
+  Normal changes listed above (supports organic, skirt, Prusa's defaults, stale
+  accelerations). Arc Welder is gone.
+
+## Tensile test
+
+`like: Structural` with 7 perimeters and 100% rectilinear infill (gyroid is not allowed at
+100%). Everything else comes from Structural.
+
+- **Renamed:** `Tensile test 0.4mm` -> `Tensile test @Voron`. **[fix]** its condition
+  `nozzle_diameter[0]==0.4` matched every printer with a 0.4mm nozzle; it now uses the
+  Voron 0.4mm slot condition.
+- `Tensile test @Voron`: infill 50% gyroid -> 100% rectilinear; speeds 60 everywhere ->
+  Structural's (external perimeter 45, perimeter 80, small 45, infill 120, solid 140, top
+  75, support 75); external-perimeter acceleration 2500 -> 1500; top and bottom layers
+  6 -> 5 and minimum shells 1.5mm -> the Voron's 0.7/0.5 (no effect at 100% infill); scarf
+  seams off -> on, one perimeter on the first layer off -> on; file name (above); plus
+  every Voron layer change.
+- `Tensile test @XLIS 0.4mm`: now on `0.20mm STRUCTURAL @XLIS 0.4`. Perimeters 5 -> 7;
+  speeds and accelerations STRUCTURAL's (perimeters 50 -> 80, external 50 -> 45, infill
+  75 -> 120, solid infill 50 -> 140, top 50 -> 75; accelerations 2500/3000/4000/1500 ->
+  1500/2500/3000/1000); widths 0.4-0.42 -> Prusa's 0.45; top and bottom layers 8 -> 5;
+  overhang speeds 35 / 40% / 60% / 80% -> 15 / 25 / 30 / 90%; scarf seams on, organic
+  supports from the build plate, wipe tower off -> on; the stale XL values as on Normal.
+
+## Kept different on purpose
+
+- `Normal @XLIS 0.25mm` keeps 3 perimeters (Prusa's; two 0.25mm walls are only 0.5mm
+  thick), its 0.2mm support gap (Prusa 0.11) and a 120mm wipe tower (0.12mm layers need
+  more area for the same purge; the other XL presets use 100, Prusa 60).
+- XL wipe tower width 100 (Prusa 60): yours on every XL preset.
+- `Normal @Mk3 0.6mm` keeps its 0.25mm layer height (Prusa has no 0.25 preset for it).
+- The Mk3 keeps your slower speeds, widths and shells (above), unlike the XL.
+- Voron: speeds, accelerations, overhang speeds and widths are its own. Arc fitting stays
+  off (Klipper reads short segments without trouble; `[gcode_arcs]` is configured if you
+  want it). Elephant-foot compensation stays 0 (the XL's 0.2 is tuned for its bed). Rafts
+  and the finer organic-support settings stay at the slicer defaults (Prusa's own values
+  for these differ between its 0.4 and 0.6 presets).
+
+## Open questions
+
+- **XL HF0.6 layer height**: 0.32 (now) or 0.25 (Prusa's default for that nozzle)?
+- **Mk3 speeds**: kept as yours, though much slower than Prusa's SPEED (infill 75 against
+  200). If that was not deliberate (or no longer needed), delete them from
+  `source/printers/mk3.yaml` and Prusa's apply.
+- **Overhang speeds on the XL**: yours were faster than Prusa's (35 / 40% / 60% against
+  15 / 25 / 30). They were dropped as drift; put them in Normal's `xl` block if they were
+  deliberate.
+- **Per-filament accel ceilings on the Voron do not work.** Each filament's start G-code
+  sends `SET_VELOCITY_LIMIT ACCEL=...` (2000 for PETG-CF) as a ceiling. But a sliced
+  PETG-CF part shows that one command followed, before the very first move, by `M204 S500`
+  and then hundreds of `M204` commands, one per feature and travel (500, 1000, 1500, 2500,
+  3000 and the travel value, 5000 before this cleanup). In Klipper `M204 S` and
+  `SET_VELOCITY_LIMIT ACCEL` set the same limit, and neither is capped by `max_accel` in
+  `printer.cfg`, so the last one wins: PETG-CF prints at 2500-3000 like PLA. Two possible
+  fixes: (1) in Klipper, replace `M204` with a macro that takes the lower of the requested
+  value and a cap the filament sets (e.g. the filament start G-code stores 2000 in a
+  variable, the macro clamps to it), which keeps per-feature accelerations; or (2) keep the
+  print preset's accelerations at or below the lowest filament ceiling (2000), which slows
+  every material.
