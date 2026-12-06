@@ -42,13 +42,13 @@
 		"0"
 	],
 	"filament_cooling_final_speed": [
-		"2"
+		"3.4"
 	],
 	"filament_cooling_initial_speed": [
-		"3"
+		"2.2"
 	],
 	"filament_cooling_moves": [
-		"1"
+		"4"
 	],
 	"filament_cost": [
 		"90"
@@ -69,16 +69,16 @@
 		"0.97"
 	],
 	"filament_loading_speed": [
-		"14"
+		"28"
 	],
 	"filament_loading_speed_start": [
-		"19"
+		"3"
 	],
 	"filament_max_volumetric_speed": [
 		"12"
 	],
 	"filament_minimal_purge_on_wipe_tower": [
-		"0"
+		"15"
 	],
 	"filament_multitool_ramming": [
 		"0"
@@ -90,10 +90,10 @@
 		"10"
 	],
 	"filament_notes": [
-		"[presetgen] source/filaments/nylon.yaml: Nuclear Nylon / voron / 0.6. Edit the source, not this preset.\nCalibration: none recorded; values are unverified.\nLike: PA6-CF-GF.\n\nAtomic Filament Carbon Fiber Nuclear Nylon v3, Voron 0.6mm nozzle. As of 2026-10 Atomic only sells a CF version of Nuclear Nylon: an alloyed PA copolymer with adhesion promoters, impact modifiers and milled carbon fiber.\n\nABRASIVE: the Diamondback 0.6mm is fine. Vendor says 0.5mm nozzle minimum, 0.6mm recommended.\n\nDRY IT: vendor says store dry and print dry (dry box or sealed enclosure during printing; spool ships with a moisture indicator card). Popping or crackling at the nozzle means it is wet. Wet nylon is the most common cause of stringing, jams and rough surfaces, independent of any setting here.\n\nVendor spec (product page): nozzle 265-285C, bed 60C on glass with PVA or Magigoo or other nylon-friendly surface, speed 35-45 mm/s (a slow-printer figure; ignored). No fan, chamber, retraction or max volumetric guidance published. TDS: density 1.17, HDT 177C at 66 psi, tensile 17 ksi, modulus 1.1 Mpsi, elongation at break 3.3% (very stiff; thin features will be brittle). SDS: decomposition 300C, so do not run the temp tower above 290.\n\nFan off, bed 60 and the 2000 accel ceiling follow the PA6-CF-GF preset and general CF-nylon practice. Glue stick on PEI if corners lift.\n\nRetraction deliberately stays at the printer default 0.8mm: on a short-melt-zone direct drive (G2E + Rapido 2) long nylon retractions pull molten material into the heatbreak and pack fibers there. Tune 0.4-1.2 in Orca's retraction test.\n\nUNCALIBRATED (all seeds): nozzle temp 280, flow ratio 0.97, max volumetric 12, pressure advance 0.02 (set in start_filament_gcode), retraction 0.8. Order: temp tower (265-285), flow ratio, PA, max flowrate, retraction.\n\nOrca counterpart: 'Nuclear Nylon @Voron 0.6mm'."
+		"[presetgen] source/filaments/nylon.yaml: Nuclear Nylon / voron / 0.6. Edit the source, not this preset.\nCalibration: none recorded; values are unverified.\nLike: PA6-CF.\n\nAtomic Filament Carbon Fiber Nuclear Nylon v3 (abrasive; the vendor recommends a 0.6mm nozzle).\nPrint dry. Vendor: nozzle 265-285C, bed 60C. Decomposes at 300C: keep the temp tower at or below 290.\nVery stiff (3.3% elongation): thin features are brittle."
 	],
 	"filament_ramming_parameters": [
-		"130 120 2.70968 2.93548 3.32258 3.83871 4.58065 5.54839 6.51613 7.35484 7.93548 8.16129| 0.05 2.66451 0.45 3.05805 0.95 4.05807 1.45 5.97742 1.95 7.69999 2.45 8.1936 2.95 11.342 3.45 11.4065 3.95 7.6 4.45 7.6 4.95 7.6"
+		"120 100 6.6 6.8 7.2 7.6 7.9 8.2 8.7 9.4 9.9 10.0| 0.05 6.6 0.45 6.8 0.95 7.8 1.45 8.3 1.95 9.7 2.45 10 2.95 7.6 3.45 7.6 3.95 7.6 4.45 7.6 4.95 7.6"
 	],
 	"filament_retract_before_wipe": [
 		"nil"
@@ -144,7 +144,7 @@
 		"PA"
 	],
 	"filament_unloading_speed": [
-		"20"
+		"90"
 	],
 	"filament_unloading_speed_start": [
 		"100"

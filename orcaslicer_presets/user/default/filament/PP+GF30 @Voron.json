@@ -25,7 +25,7 @@
 		"1"
 	],
 	"enable_pressure_advance": [
-		"0"
+		"1"
 	],
 	"eng_plate_temp": [
 		"85"
@@ -58,7 +58,7 @@
 		"1.12"
 	],
 	"filament_deretraction_speed": [
-		"20"
+		"nil"
 	],
 	"filament_diameter": [
 		"1.75"
@@ -94,7 +94,7 @@
 		"[presetgen] source/filaments/other.yaml: PP+GF30 / voron / all. Edit the source, not this preset.\nCalibration: none recorded; values are unverified.\n"
 	],
 	"filament_ramming_parameters": [
-		"120 100 5.70968 6.03226 7 8.25806 9 9.19355 9.3871 9.77419 10.129 10.3226 10.4516 10.5161| 0.05 5.69677 0.45 6.15484 0.95 8.76774 1.45 9.20323 1.95 9.95806 2.45 10.3871 2.95 10.5677 3.45 7.6 3.95 7.6 4.45 7.6 4.95 7.6"
+		"120 100 6.6 6.8 7.2 7.6 7.9 8.2 8.7 9.4 9.9 10.0| 0.05 6.6 0.45 6.8 0.95 7.8 1.45 8.3 1.95 9.7 2.45 10 2.95 7.6 3.45 7.6 3.95 7.6 4.45 7.6 4.95 7.6"
 	],
 	"filament_retract_before_wipe": [
 		"nil"
@@ -118,7 +118,7 @@
 		"nil"
 	],
 	"filament_retraction_speed": [
-		"20"
+		"nil"
 	],
 	"filament_shrink": [
 		"100%"
@@ -136,7 +136,7 @@
 		"20"
 	],
 	"filament_start_gcode": [
-		"M900 K0.02 ; Filament gcode LA 1.5\n"
+		"SET_VELOCITY_LIMIT ACCEL=2000"
 	],
 	"filament_toolchange_delay": [
 		"0"
@@ -190,7 +190,7 @@
 		"95%"
 	],
 	"pressure_advance": [
-		"0"
+		"0.02"
 	],
 	"reduce_fan_stop_start_freq": [
 		"1"

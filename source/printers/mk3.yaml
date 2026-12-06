@@ -1,5 +1,5 @@
-# Prusa MK3S: nozzle slots, the layer under every Mk3 print preset, and the Mk3
-# printer presets (user presets derived from Prusa's system printer).
+# Prusa MK3S: nozzle slots, the layers under every Mk3 filament and print preset,
+# and the Mk3 printer presets (user presets derived from Prusa's system printer).
 id: mk3
 label: Mk3                      # "PLA @Mk3"
 variants:
@@ -22,6 +22,12 @@ variants:
     nozzle: 0.8
     suffix: " 0.8mm"
     condition: printer_notes=~/.*MK3.*/ and nozzle_diameter[0]==0.8
+
+# Under every Mk3 filament preset. Each filament sets pressure_advance (the
+# linear advance K) in its `printers.mk3.vars`, per nozzle where it differs.
+filament:
+  values:
+    start_filament_gcode: M900 K${pressure_advance} ; linear advance
 
 # Under every Mk3 print preset: accelerations, speeds, supports, seams; then
 # widths and the output file name for the 0.4mm nozzle.

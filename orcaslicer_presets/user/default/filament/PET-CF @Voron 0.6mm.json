@@ -21,7 +21,7 @@
 		"#404040"
 	],
 	"enable_overhang_bridge_fan": [
-		"1"
+		"0"
 	],
 	"enable_pressure_advance": [
 		"1"
@@ -33,22 +33,22 @@
 		"80"
 	],
 	"fan_cooling_layer_time": [
-		"20"
+		"60"
 	],
 	"fan_max_speed": [
-		"10"
+		"0"
 	],
 	"fan_min_speed": [
 		"0"
 	],
 	"filament_cooling_final_speed": [
-		"2"
+		"3.4"
 	],
 	"filament_cooling_initial_speed": [
-		"3"
+		"2.2"
 	],
 	"filament_cooling_moves": [
-		"1"
+		"4"
 	],
 	"filament_cost": [
 		"50"
@@ -69,16 +69,16 @@
 		"1"
 	],
 	"filament_loading_speed": [
-		"14"
+		"28"
 	],
 	"filament_loading_speed_start": [
-		"19"
+		"3"
 	],
 	"filament_max_volumetric_speed": [
 		"16"
 	],
 	"filament_minimal_purge_on_wipe_tower": [
-		"0"
+		"15"
 	],
 	"filament_multitool_ramming": [
 		"0"
@@ -90,10 +90,10 @@
 		"10"
 	],
 	"filament_notes": [
-		"[presetgen] source/filaments/petg.yaml: PET-CF / voron / 0.6. Edit the source, not this preset.\nCalibration: none recorded; values are unverified.\n\nSiraya Tech Fibreheart PET-CF, 0.6mm nozzle.\n\nVendor spec (TDS): density 1.3 g/cm3, nozzle 280-320C, bed 60-80C, cooling fan OFF, print speed 30-120 mm/s, max volumetric 20 mm3/s at 320C, retraction 1-3mm at 1800-3600 mm/min. Requires hardened steel or better nozzle -- Voron has a Diamondback 0.6mm.\n\nCALIBRATED in OrcaSlicer 2026-09-05: nozzle temperature 305C, extrusion multiplier 1.0.\n\nSTILL UNCALIBRATED: filament_max_volumetric_speed (16 is a seed, not a measurement), pressure advance (0.04, set in start_filament_gcode), retraction (printer default, 0.8mm @ 40mm/s). Remaining order: PA, max flowrate, retraction.\n\nThe 20 mm3/s vendor figure assumes a large nozzle. The 0.4mm profile sits at 10, and extruder heater max_power is now 1.0 (was 0.7), so a temp sag at high flow should no longer be the heater. Expect the real figure in 14-20.\n\nOrca counterpart: 'PET-CF @Voron 0.6mm'."
+		"[presetgen] source/filaments/petg.yaml: PET-CF / voron / 0.6. Edit the source, not this preset.\nCalibrated: temp 2026-09-05, flow 2026-09-05. Not done: PA, max flow, retraction.\n\nSiraya Tech Fibreheart PET-CF. Abrasive: Diamondback nozzles on the Voron.\nVendor spec: nozzle 280-320C, bed 60-80C, cooling fan off."
 	],
 	"filament_ramming_parameters": [
-		"130 120 2.70968 2.93548 3.32258 3.83871 4.58065 5.54839 6.51613 7.35484 7.93548 8.16129| 0.05 2.66451 0.45 3.05805 0.95 4.05807 1.45 5.97742 1.95 7.69999 2.45 8.1936 2.95 11.342 3.45 11.4065 3.95 7.6 4.45 7.6 4.95 7.6"
+		"120 100 6.6 6.8 7.2 7.6 7.9 8.2 8.7 9.4 9.9 10.0| 0.05 6.6 0.45 6.8 0.95 7.8 1.45 8.3 1.95 9.7 2.45 10 2.95 7.6 3.45 7.6 3.95 7.6 4.45 7.6 4.95 7.6"
 	],
 	"filament_retract_before_wipe": [
 		"nil"
@@ -144,7 +144,7 @@
 		"PET-CF"
 	],
 	"filament_unloading_speed": [
-		"20"
+		"90"
 	],
 	"filament_unloading_speed_start": [
 		"100"
@@ -160,7 +160,7 @@
 	],
 	"from": "User",
 	"full_fan_speed_layer": [
-		"5"
+		"0"
 	],
 	"hot_plate_temp": [
 		"80"
@@ -183,7 +183,7 @@
 		"280"
 	],
 	"overhang_fan_speed": [
-		"25"
+		"0"
 	],
 	"overhang_fan_threshold": [
 		"95%"

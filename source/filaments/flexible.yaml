@@ -1,100 +1,72 @@
-# Flexible filaments: FLEX, FlexPLA, TPU (TPU Overture is `like: TPU`).
-# Imported from the existing presets with their values unchanged; no calibration
-# is recorded yet.
+# Flexible filaments. FLEX (XL) and FLEX on PETG (`like: FLEX`, for flex printed
+# onto PETG in a multi-material print) derive from Prusa's Generic FLEX @XL; TPU
+# (Mk3) and TPU Overture (`like: TPU`) from SainSmart TPU. Each sets only what
+# departs from its Prusa base.
+# No calibration is recorded.
 
 FLEX:
   values:
-    compatible_printers_condition: printer_model=~/.*XL.*/ and nozzle_diameter[0]>=0.3 and nozzle_diameter[0]!=0.6 and nozzle_diameter[0]!=0.8
     filament_cost: 35
-    filament_retract_length: 3
-    first_layer_temperature: 235
-    temperature: 235
   printers:
     xl:
       base: Generic FLEX @XL
+      # Same as the base's M900 K0 / M142 S36 (the XL firmware takes M900 K as M572 S).
+      vars: {pressure_advance: 0, heatbreak_temp: 36}
+      values:
+        # The base's own condition (0.4 nozzle only; Prusa has separate 0.6/0.8
+        # presets), restated because the `all` slot's condition replaces it.
+        compatible_printers_condition: printer_model=~/.*XL.*/ and nozzle_diameter[0]>=0.3 and nozzle_diameter[0]!=0.6 and nozzle_diameter[0]!=0.8
+        filament_retract_length: 3
+        first_layer_temperature: 235
+        temperature: 235
       variants:
         all: {}
 
 FLEX on PETG:
-  values:
-    bed_temperature: 85
-    compatible_printers_condition: printer_model=~/.*XL.*/ and nozzle_diameter[0]>=0.3 and nozzle_diameter[0]!=0.6 and nozzle_diameter[0]!=0.8
-    filament_cost: 35
-    filament_retract_length: 3
-    first_layer_bed_temperature: 85
+  like: FLEX
+  notes: For FLEX sharing a multi-material print with PETG. Same as FLEX, with the bed at PETG temperature.
   printers:
     xl:
-      base: Generic FLEX @XL
-      variants:
-        all: {}
-
-FlexPLA:
-  values:
-    bed_temperature: 50
-    disable_fan_first_layers: 2
-    extrusion_multiplier: 1.1
-    fan_below_layer_time: 120
-    filament_colour: '#FF3232'
-    filament_cost: 32
-    filament_density: 1.2
-    filament_deretract_speed: 5
-    filament_max_volumetric_speed: 2
-    filament_retract_before_travel: 3
-    filament_retract_layer_change: false
-    filament_retract_length: 2
-    filament_retract_lift: 0
-    filament_retract_speed: 5
-    filament_spool_weight: 0
-    filament_type: FLEXPLA
-    filament_vendor: (Unknown)
-    filament_wipe: false
-    first_layer_bed_temperature: 50
-    first_layer_temperature: 195
-    full_fan_speed_layer: 0
-    min_fan_speed: 85
-    slowdown_below_layer_time: 45
-    start_filament_gcode: |
-      M900 K{if printer_notes=~/.*PRINTER_HAS_BOWDEN.*/}200{else}10{endif}; Filament gcode
-    temperature: 195
-  printers:
-    mk3:
-      base: Prusament PLA
+      values:
+        bed_temperature: 85
+        first_layer_bed_temperature: 85
       variants:
         all: {}
 
 TPU:
   values:
-    disable_fan_first_layers: 3
-    extrusion_multiplier: 1.05
-    fan_below_layer_time: 120
     filament_cost: 30
-    filament_deretract_speed: 10
-    filament_max_volumetric_speed: 3
-    filament_retract_length: 1.75
-    filament_retract_speed: 20
     filament_type: TPU
-    full_fan_speed_layer: 0
-    min_fan_speed: 50
-    slowdown_below_layer_time: 30
-    start_filament_gcode: M900 K0
   printers:
     mk3:
       base: SainSmart TPU
+      vars: {pressure_advance: 0}
+      values:
+        extrusion_multiplier: 1.05
+        # The owner's cooling (2019-2020): slower small layers, lower minimum fan.
+        fan_below_layer_time: 120
+        filament_deretract_speed: 10
+        filament_max_volumetric_speed: 3
+        filament_retract_length: 1.75
+        filament_retract_speed: 20
+        min_fan_speed: 50
+        slowdown_below_layer_time: 30
       variants:
         all: {}
 
 TPU Overture:
   like: TPU
   values:
-    extrusion_multiplier: 1.2
-    filament_max_volumetric_speed: 2
-    filament_retract_layer_change: false
-    first_layer_temperature: 240
-    max_fan_speed: 60
-    min_fan_speed: 35
-    temperature: 240
+    filament_vendor: Overture
   printers:
     mk3:
-      base: SainSmart TPU
+      values:
+        extrusion_multiplier: 1.2
+        filament_max_volumetric_speed: 2
+        filament_retract_layer_change: false
+        first_layer_temperature: 240
+        max_fan_speed: 60
+        min_fan_speed: 35
+        temperature: 240
       variants:
         all: {}

@@ -11,6 +11,13 @@
 - `build` refuses to overwrite a preset a slicer has changed since the last build;
   it reports the changed keys so they can be copied into the YAML first.
 - PrusaSlicer values are the truth; Orca presets are derived from them (Voron only).
+- Keep the source minimal: it states what is meant to differ and nothing else. Read
+  "What goes where" in `README.md` before adding or changing a filament (material
+  facts at family level, the Voron block complete, XL/Mk3 blocks only deliberate
+  departures from the Prusa `base:`, no multi-material settings, `like:` for
+  variations). `uv run presetgen audit --family F` shows where presets differ.
+- `source/decisions-to-review.md` lists the judgement calls made when the source was
+  cleaned up; the owner may overturn any of them.
 - XL and Mk3 presets derive from Prusa's system presets (`base:`), resolved from
   `prusaslicer_settings/vendor/PrusaResearch.ini` at build time.
 - Unmanaged (left alone by presetgen): Taz, Sidekick and Elegoo presets, physical
@@ -31,9 +38,8 @@
 - Per-filament accel via M204 (slicer commands it)
 - Per-filament pressure advance via SET_PRESSURE_ADVANCE in filament start_gcode
 - PRINT_START accepts params: EXTRUDER, BED, CHAMBER, SOAK (minutes)
-- Extruder heater is capped at `max_power: 0.7` for the Rapido 2. At high flow
-  and high temp the heater may not hold setpoint; a temp sag during a max-flow
-  calibration is the heater, not the filament.
+- Extruder heater runs at `max_power: 1.0` (raised from 0.7 on purpose, for
+  high-temp filaments at high flow through the 0.6mm nozzle). Leave it at 1.0.
 
 ## PrusaSlicer conventions for this setup
 - machine_limits_usage = time_estimate_only. Emitting limits to gcode does not
