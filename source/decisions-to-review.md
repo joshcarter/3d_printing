@@ -1055,11 +1055,34 @@ widths and shells are kept (see "Mk3" under printer layers).
 
 ## Slow
 
-- **[pick]** `Slow @Voron` (was `Slow @Voron 0.4mm`) is now Normal with slower speeds and
-  nothing else: perimeters 3 -> 2, infill 40% triangles -> Normal's 15% rectilinear,
-  bottom layers 5 -> 3. Its speeds are unchanged (external perimeter 50, perimeter, small
-  perimeter, infill and solid infill 75, top 50); travel stays 300. It also gets every
-  Voron change below.
+Revised 2026-12-06 after your follow-up: Slow is Normal with slower speeds and
+accelerations, on every printer and nozzle Normal has, and Structural is built on it.
+
+- **XL:** each variant takes Prusa's STRUCTURAL preset as `base:` in place of SPEED
+  (`0.12mm STRUCTURAL @XLIS 0.25`, `0.20mm STRUCTURAL @XLIS 0.4`,
+  `0.32mm STRUCTURAL @XLIS HF0.6`). Against SPEED those change only speeds and
+  accelerations (at 0.4mm: external perimeter 170 -> 45, perimeter 170 -> 80, infill
+  200 -> 120, solid infill 200 -> 140, top 100 -> 75; accelerations 2500/3000/4000/1500
+  -> 1500/2500/3000/1000), plus one more bottom layer at 0.4mm and HF0.6 and one more top
+  layer at HF0.6. They follow Prusa's updates.
+- **[pick] Voron speeds** are your old Slow preset's, on both nozzles: external perimeter
+  50, perimeter, small perimeter, infill and solid infill 75, top 50. The alternative was
+  Prusa's STRUCTURAL numbers (45 / 80 / 45 / 120 / 140 / 75).
+- **[pick] Voron accelerations** are new (the old Slow had Normal's): default, perimeter,
+  infill and solid infill 2000 (Normal: 2500 / 2500 / 3000 / 3000), external perimeter
+  1500 (2500). Top (1000), bridge (1500) and travel (4000) are Normal's. 2000 is the
+  lowest per-filament ceiling, so Slow and everything built on it stay within every
+  filament's ceiling while printing (see the acceleration question below).
+- **[pick] Mk3:** walls as in Prusa's QUALITY presets for the MK3 (external perimeter
+  40 -> 25, perimeter 60 -> 45 at 0.4mm and 75 -> 45 at 0.6mm, small perimeter 25);
+  infill speeds stay, since your Mk3 values (75) are already below Prusa's slow ones (80).
+  Accelerations: default and infill 1000 -> 800, perimeter 800 -> 600. Prusa has no
+  slower-acceleration Mk3 preset; these are my numbers.
+- **New presets:** `Slow @Voron 0.6mm`, `Slow @XLIS 0.25mm`, `Slow @XLIS 0.4mm`,
+  `Slow @XLIS HF0.6mm`, `Slow @Mk3 0.4mm`, `Slow @Mk3 0.6mm`. Delete a variant line in
+  `source/prints/everyday.yaml` to drop one.
+- `Slow @Voron` (was `Slow @Voron 0.4mm`) lost what was not speed: perimeters 3 -> 2,
+  infill 40% triangles -> Normal's 15% rectilinear, bottom layers 5 -> 3.
 
 ## Printer layers
 
@@ -1154,17 +1177,17 @@ names an old preset needs it re-selected.
 
 ## Structural
 
-**Design** (`source/prints/functional.yaml`): `like: Normal`, so your style carries over,
-with 4 perimeters, 40% gyroid, 5 top and 5 bottom layers (the Voron print guide's
-numbers). On the XL its variant takes `0.20mm STRUCTURAL @XLIS 0.4` as `base:`, so the
-slower walls come from Prusa (external perimeters 45, perimeters 80, infill 120,
-external-perimeter acceleration 1500); `explain` confirms every speed and acceleration
-there comes from that base. The Voron states the same speeds itself (it has no base); its
-layer already gives STRUCTURAL's other accelerations (perimeters 2500, solid infill 3000,
-top 1000). The Mk3 adds nothing: your Mk3 speeds (walls 40/60, infill 75, 800 mm/s²) are
-already below the XL's STRUCTURAL.
+**Design** (`source/prints/functional.yaml`), revised 2026-12-06 after your follow-up:
+`like: Slow`, adding 4 perimeters, 40% gyroid, 5 top and 5 bottom layers. Speeds and
+accelerations are Slow's on every printer: on the XL that is Prusa's
+`0.20mm STRUCTURAL @XLIS 0.4`, which Slow names as its base; on the Voron and Mk3 see
+"Slow" above. An earlier evaluation of building it straight on Prusa's STRUCTURAL preset
+found that preset differs from SPEED only in speeds and accelerations, and that both ways
+slice to the same print time on the XL.
 
 - **New presets:** `Structural @Voron` and `Structural @Mk3 0.4mm`.
+- Voron parts and Tensile test are built on Structural, so they take Slow's speeds and
+  accelerations too (on the Mk3: walls 25 / 45, accelerations 600 / 800).
 - **Renamed:** `Structural` -> `Structural @XLIS 0.4mm`; its own compatibility condition
   (any XLIS with a 0.4 nozzle) is replaced by the slot condition (same printers).
 - **[pick] What the XL preset does differently now:** it was the tensile-test setting
@@ -1203,8 +1226,8 @@ wider first layer sticks better. Presets: `Voron parts @XLIS 0.4mm`, `Voron part
   `nozzle_diameter[0]==0.4` matched every printer with a 0.4mm nozzle; it now uses the
   Voron 0.4mm slot condition.
 - `Tensile test @Voron`: infill 50% gyroid -> 100% rectilinear; speeds 60 everywhere ->
-  Structural's (external perimeter 45, perimeter 80, small 45, infill 120, solid 140, top
-  75, support 75); external-perimeter acceleration 2500 -> 1500; top and bottom layers
+  Slow's (external perimeter 50, perimeter, small perimeter, infill and solid infill 75,
+  top 50, support 75); accelerations 2500/3000 -> Slow's 2000, external perimeter 1500; top and bottom layers
   6 -> 5 and minimum shells 1.5mm -> the Voron's 0.7/0.5 (no effect at 100% infill); scarf
   seams off -> on, one perimeter on the first layer off -> on; file name (above); plus
   every Voron layer change.

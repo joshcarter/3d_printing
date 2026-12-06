@@ -140,8 +140,8 @@ printer: walls, infill, seams, supports, skirt. On the XL and Mk3 each variant n
 SPEED preset as `base:` and adds only deliberate departures; the Voron has no base, so the
 `print:` layer of `printers/voron.yaml` holds the rest (its speeds, accelerations and widths,
 and otherwise the same choices as the XL's Prusa presets). Other print families are `like:`
-Normal or a family built on it and state only their difference; Structural also names
-Prusa's STRUCTURAL preset as its XL `base:`. Each printer's `print:` layer sets the output
+Normal or a family built on it and state only their difference; Slow swaps the XL `base:` for
+Prusa's STRUCTURAL preset (slower speeds and accelerations) and Structural is `like: Slow`. Each printer's `print:` layer sets the output
 file name; the Mk3's also holds your own Mk3 speeds, widths and shells.
 
 `uv run presetgen audit --family F` shows where a family's presets differ from each

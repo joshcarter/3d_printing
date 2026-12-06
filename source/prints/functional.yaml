@@ -1,9 +1,9 @@
-# Print settings for functional and test parts. Structural is Normal with more walls
-# and infill and, on the XL, Prusa's STRUCTURAL preset (slower walls) underneath;
-# Voron parts and Tensile test are `like: Structural` and state only their difference.
+# Print settings for functional and test parts. Structural is Slow (everyday.yaml) with
+# more walls, infill and shells; Voron parts and Tensile test are `like: Structural` and
+# state only their difference.
 
 Structural:
-  like: Normal
+  like: Slow
   values:
     perimeters: 4
     fill_density: 40%
@@ -13,16 +13,8 @@ Structural:
   printers:
     xl:
       variants:
-        '0.4': {base: 0.20mm STRUCTURAL @XLIS 0.4}
+        '0.4': {}
     voron:
-      values:            # Prusa's XL STRUCTURAL speeds, stated because the Voron has no base
-        external_perimeter_speed: 45
-        perimeter_speed: 80
-        small_perimeter_speed: 45
-        infill_speed: 120
-        solid_infill_speed: 140
-        top_solid_infill_speed: 75
-        external_perimeter_acceleration: 1500
       variants:
         '0.4': {}
     mk3:

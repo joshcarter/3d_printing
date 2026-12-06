@@ -72,9 +72,18 @@ Normal:
           values:
             layer_height: 0.25
 
+# Normal with slower speeds and accelerations, on every printer and nozzle Normal has.
+# Structural (functional.yaml) is built on this.
 Slow:
   like: Normal
   printers:
+    xl:
+      # Prusa's STRUCTURAL presets are their SPEED presets with slower walls and infill
+      # and lower accelerations (plus one more bottom or top layer on 0.4 and HF0.6).
+      variants:
+        '0.25': {base: 0.12mm STRUCTURAL @XLIS 0.25}
+        '0.4': {base: 0.20mm STRUCTURAL @XLIS 0.4}
+        HF0.6: {base: 0.32mm STRUCTURAL @XLIS HF0.6}
     voron:
       values:
         external_perimeter_speed: 50
@@ -83,5 +92,25 @@ Slow:
         infill_speed: 75
         solid_infill_speed: 75
         top_solid_infill_speed: 50
+        # At or below 2000, the lowest per-filament acceleration ceiling (CF, nylon).
+        default_acceleration: 2000
+        external_perimeter_acceleration: 1500
+        perimeter_acceleration: 2000
+        infill_acceleration: 2000
+        solid_infill_acceleration: 2000
       variants:
         '0.4': {}
+        '0.6': {}
+    mk3:
+      values:
+        # Walls as in Prusa's QUALITY presets for the MK3; the Mk3's infill speeds are
+        # already below Prusa's slow ones.
+        external_perimeter_speed: 25
+        perimeter_speed: 45
+        small_perimeter_speed: 25
+        default_acceleration: 800
+        perimeter_acceleration: 600
+        infill_acceleration: 800
+      variants:
+        '0.4': {}
+        '0.6': {}
