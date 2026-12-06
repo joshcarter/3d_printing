@@ -62,7 +62,7 @@ Normal:
         '0.4':
           base: 0.20mm SPEED @XLIS 0.4
         HF0.6:
-          base: 0.32mm SPEED @XLIS HF0.6
+          base: 0.25mm SPEED @XLIS HF0.6
     mk3:
       variants:
         '0.4':

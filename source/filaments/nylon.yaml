@@ -17,8 +17,7 @@ Bridge:
     filament_vendor: Taulman
   printers:
     voron:
-      # Pressure advance seeded from PA6 @Voron (no nylon is calibrated yet).
-      vars: {pressure_advance: 0.03, max_accel: 2000}
+      vars: {pressure_advance: 0.04, max_accel: 2000}
       values:
         bed_temperature: 85
         bridge_fan_speed: 40
@@ -52,8 +51,7 @@ Easy Nylon:
     filament_type: PA
   printers:
     voron:
-      # Pressure advance seeded from PA6 @Voron (no nylon is calibrated yet).
-      vars: {pressure_advance: 0.03, max_accel: 2000}
+      vars: {pressure_advance: 0.04, max_accel: 2000}
       values:
         bridge_fan_speed: 20
         cooling: false
@@ -105,11 +103,9 @@ PA6:
     slowdown_below_layer_time: 20
   printers:
     voron:
-      vars: {pressure_advance: 0.03, max_accel: 2000}
+      vars: {pressure_advance: 0.04, max_accel: 2000}
       values:
         bed_temperature: 50
-        # Uncalibrated: PA6-CF's value, measured on dry filament. An earlier 0.76 was
-        # measured on filament that was probably damp.
         extrusion_multiplier: 0.97
         filament_max_volumetric_speed: 7.5
         filament_retract_length: 3

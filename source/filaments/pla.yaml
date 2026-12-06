@@ -8,6 +8,7 @@ PLA:
     filament_colour: '#FF8000'
     filament_cost: 25
     filament_density: 1.24
+    cooling_slowdown_logic: consistent_surface
   printers:
     voron:
       vars: {pressure_advance: 0.0325, max_accel: 4000}
@@ -52,7 +53,6 @@ PLA:
       values:
         # The owner's Mk3 PLA tuning (retraction, min speed: 2023; slowdown: 2025;
         # slowdown logic: 2026). The vendor was never Prusa's.
-        cooling_slowdown_logic: consistent_surface
         filament_deretract_speed: 20
         filament_retract_length: 1
         filament_retract_speed: 20
@@ -86,13 +86,6 @@ PLA Wood:
       base: Prusament Woodfill @XL
       values:
         filament_max_volumetric_speed: 7
-      variants:
-        all: {}
-
-PLA soluble:
-  like: PLA
-  printers:
-    xl:
       variants:
         all: {}
 
