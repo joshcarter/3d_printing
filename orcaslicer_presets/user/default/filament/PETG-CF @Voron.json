@@ -90,7 +90,7 @@
 		"10"
 	],
 	"filament_notes": [
-		"[presetgen] source/filaments/petg.yaml: PETG-CF / voron / 0.4. Edit the source, not this preset.\nCalibration: none recorded; values are unverified.\nLike: PETG.\n\nAbrasive. XL: ObXidian tool heads only. Mk3: no abrasive-safe nozzle; it wears the brass nozzle."
+		"[presetgen] source/filaments/petg.yaml: PETG-CF / voron / 0.4. Edit the source, not this preset.\nCalibration: none recorded; values are unverified.\nLike: PETG.\n\nAbrasive. XL: ObXidian tool heads only."
 	],
 	"filament_ramming_parameters": [
 		"120 100 6.6 6.8 7.2 7.6 7.9 8.2 8.7 9.4 9.9 10.0| 0.05 6.6 0.45 6.8 0.95 7.8 1.45 8.3 1.95 9.7 2.45 10 2.95 7.6 3.45 7.6 3.95 7.6 4.45 7.6 4.95 7.6"
@@ -111,7 +111,7 @@
 		"nil"
 	],
 	"filament_retraction_length": [
-		"1"
+		"nil"
 	],
 	"filament_retraction_minimum_travel": [
 		"nil"

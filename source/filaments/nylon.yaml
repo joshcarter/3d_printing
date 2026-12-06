@@ -108,7 +108,6 @@ PA6:
         bed_temperature: 50
         extrusion_multiplier: 0.97
         filament_max_volumetric_speed: 7.5
-        filament_retract_length: 3
         first_layer_bed_temperature: 50
         first_layer_temperature: 300
         temperature: 300

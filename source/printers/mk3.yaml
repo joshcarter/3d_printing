@@ -122,7 +122,7 @@ printer:
         start_gcode: |-
           M862.3 P "[printer_model]" ; printer model check
           M862.1 P[nozzle_diameter] ; nozzle diameter check
-          M115 U3.8.1 ; tell printer latest fw version
+          M115 U3.13.0 ; tell printer latest fw version
           G90 ; use absolute coordinates
           M83 ; extruder relative mode
           M104 S{first_layer_temperature[initial_tool]} ; set extruder temp
@@ -143,7 +143,7 @@ printer:
           ; Start Gcode for Prusa Mk3s - Josh Carter
           M862.3 P "[printer_model]" ; printer model check
           M862.1 P[nozzle_diameter] ; nozzle diameter check
-          M115 U3.8.1 ; tell printer latest fw version
+          M115 U3.13.0 ; tell printer latest fw version
           G90 ; use absolute coordinates
           M83 ; extruder relative mode
           M140 S{first_layer_bed_temperature[initial_tool]} ; start bed heating
@@ -169,7 +169,7 @@ printer:
           ; Start Gcode for Prusa Mk3s - Josh Carter
           M862.3 P "[printer_model]" ; printer model check
           M862.1 P[nozzle_diameter] ; nozzle diameter check
-          M115 U3.8.1 ; tell printer latest fw version
+          M115 U3.13.0 ; tell printer latest fw version
           G90 ; use absolute coordinates
           M83 ; extruder relative mode
           M140 S{first_layer_bed_temperature[initial_tool]} ; start bed heating
@@ -196,7 +196,7 @@ printer:
         start_gcode: |-
           M862.3 P "[printer_model]" ; printer model check
           M862.1 P[nozzle_diameter] ; nozzle diameter check
-          M115 U3.8.1 ; tell printer latest fw version
+          M115 U3.13.0 ; tell printer latest fw version
           G90 ; use absolute coordinates
           M83 ; extruder relative mode
           M104 S{first_layer_temperature[initial_tool]} ; set extruder temp

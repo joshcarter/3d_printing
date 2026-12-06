@@ -35,7 +35,7 @@
 	"line_width": "0.45",
 	"min_skirt_length": "20",
 	"minimum_sparse_infill_area": "0",
-	"name": "Normal @Voron",
+	"name": "Normal @Voron 0.4mm",
 	"notes": "[presetgen] source/printers/voron.yaml: orca process. Edit the source, not this preset.\n",
 	"only_one_wall_first_layer": "1",
 	"only_one_wall_top": "1",

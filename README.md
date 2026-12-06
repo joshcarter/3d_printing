@@ -102,7 +102,7 @@ This generates `PETG @Voron`, `PETG @Voron 0.6mm`, `PETG @XL`, `PETG-CF @Voron`,
 it sets.
 
 - Names default to `<Family> @<printer label><variant suffix>` (labels and suffixes
-  are in the printer file). Give `name:` on a variant to override it. Preset names must
+  are in the printer file; either can be given once or as `{filament: ..., print: ...}`). Give `name:` on a variant to override it. Preset names must
   not change: 3MF projects refer to them.
 - Keys and values are PrusaSlicer's, written as plain YAML: numbers, `true`/`false`,
   `"15%"`, lists for multi-value keys, `null` for "nil". Use `|-` block scalars for
@@ -250,7 +250,7 @@ PrusaSlicer ones; nothing is maintained in Orca. Only the Voron has Orca output 
 Orca XL files in `orcaslicer_presets/` are not managed). Every Voron filament preset
 gets an Orca filament of the same name; the two Voron printer presets become the Orca
 machines `Voron 0.4mm` and `Voron 350 - 0.6mm`; and there is one Orca process,
-`Normal @Voron`.
+`Normal @Voron 0.4mm`.
 
 - **Filaments** are Orca root presets (no parent). Their values are the PrusaSlicer
   values translated by `presetgen/orca_map.yaml`: temperatures (the bed temperature goes

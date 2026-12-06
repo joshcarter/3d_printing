@@ -38,7 +38,6 @@ PETG:
         '0.4':
           values:
             filament_max_volumetric_speed: 9
-            filament_retract_length: 1
         '0.6':
           values:
             filament_max_volumetric_speed: 12
@@ -84,7 +83,7 @@ PETG:
 PETG-CF:
   like: PETG
   notes: |-
-    Abrasive. XL: ObXidian tool heads only. Mk3: no abrasive-safe nozzle; it wears the brass nozzle.
+    Abrasive. XL: ObXidian tool heads only.
   values:
     filament_abrasive: true
     filament_cost: 40

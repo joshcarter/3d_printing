@@ -31,7 +31,7 @@ PC:
 
 PC-CF:
   like: PC
-  notes: Carbon-fibre PC. Abrasive, and the Mk3 has no abrasive-safe nozzle.
+  notes: Carbon-fibre PC. Abrasive.
   values:
     filament_abrasive: true       # the base says so too; stated as a fact of the material
     filament_colour: '#3A80CA'

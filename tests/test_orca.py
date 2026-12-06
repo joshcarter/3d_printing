@@ -477,7 +477,7 @@ def test_real_source_orca_outputs_pass_the_static_checks():
     generated = build.generate(source, resolve_all(source), ("orca",))
     assert orca_checks(source, generated) == []
     names = {Path(g.rel).name for g in generated}
-    assert len(generated) == 26 and {"Voron 0.4mm.json", "Voron 350 - 0.6mm.json", "Normal @Voron.json"} <= names
+    assert len(generated) == 28 and {"Voron 0.4mm.json", "Voron 350 - 0.6mm.json", "Normal @Voron 0.4mm.json"} <= names
     for g in generated:
         assert "SET_PRESSURE_ADVANCE" not in g.text
 

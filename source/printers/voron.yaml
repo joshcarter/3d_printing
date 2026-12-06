@@ -7,7 +7,9 @@ label: Voron                    # default names: "<Family> @Voron<suffix>"
 variants:
   "0.4":
     nozzle: 0.4
-    suffix: ""
+    suffix:
+      filament: ""              # "PLA @Voron"
+      print: " 0.4mm"           # "Normal @Voron 0.4mm"
     condition: printer_notes=~/.*VORON.*/ and nozzle_diameter[0]==0.4
   "0.6":
     nozzle: 0.6
@@ -238,7 +240,7 @@ orca:
       filament_start_gcode: SET_VELOCITY_LIMIT ACCEL=${max_accel}
   # The one process preset, used for calibration prints.
   process:
-    name: Normal @Voron
+    name: Normal @Voron 0.4mm
     inherits: 0.20mm Standard @Voron
     values:
       bottom_shell_layers: 3

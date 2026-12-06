@@ -54,11 +54,8 @@ The print presets were cleaned up a day later; their part starts at the heading
   (PLA, HTPLA, HIPS, Bridge, Easy Nylon, PC, PC-CF) carried linear advance 1.0 numbers
   (`K10`, `K18`, `K30`); they now use the 1.5 values from Prusa's current presets, per
   nozzle. Four presets that set no linear advance at all (`PLA @Mk3 0.6mm`,
-  `PETG @Mk3 0.6mm`, `PETG-CF @Mk3 0.6mm`, `PC-ABS @Mk3`) now do. **This needs MK3S
-  firmware 3.9 or newer.** Your own presets already used 1.5 values (PETG, ABS, and PA6
-  with the comment "LA 1.5"), so the firmware is presumably new enough, but the Mk3
-  printer preset's start gcode still checks for 3.8.1. If the printer really runs
-  3.8.x, say so and the old numbers go back.
+  `PETG @Mk3 0.6mm`, `PETG-CF @Mk3 0.6mm`, `PC-ABS @Mk3`) now do. This needs MK3S
+  firmware 3.9 or newer; both printers run 3.13 (confirmed 2026-12-06).
 - **[fix] XL pressure advance is seeded from Prusa's current numbers** and is now yours
   to change: it no longer follows Prusa's updates. Two stale values were refreshed
   (PETG family 0.055 -> 0.053 at 0.4mm; PLA family 0.02 -> 0.022 at 0.6mm). `PA6 @XL`
@@ -90,12 +87,50 @@ The print presets were cleaned up a day later; their part starts at the heading
 - **Voron extruder heater:** `max_power` is 1.0 on purpose (high-temperature filament
   at speed through the 0.6mm nozzle). `CLAUDE.md` said 0.7 and is corrected.
 
+## Answered on 2026-12-06, after your review
+
+Your own edits (committed as you made them): Bridge, Easy Nylon and PA6 on the Voron
+pressure advance 0.03 -> 0.04; PLA's `cooling_slowdown_logic: consistent_surface` moved
+from the Mk3 block to the family, so the Voron PLA presets get it too; `Normal @XLIS
+HF0.6mm` on `0.25mm SPEED @XLIS HF0.6`; `PLA soluble @XL` removed.
+
+Your answers, and what they changed:
+
+- **Voron 0.4mm print presets carry the nozzle in their name:** `Normal @Voron` ->
+  `Normal @Voron 0.4mm`, `Slow @Voron` -> `Slow @Voron 0.4mm`, `Structural @Voron` ->
+  `Structural @Voron 0.4mm`, `Tensile test @Voron` -> `Tensile test @Voron 0.4mm`, and the
+  Orca process `Normal @Voron` -> `Normal @Voron 0.4mm`. A 3MF project that names an old
+  preset needs it re-selected. Voron filament names are unchanged (`PLA @Voron` is still
+  the 0.4mm preset); say so if you want those to carry `0.4mm` too. It is one line in
+  `source/printers/voron.yaml` (`suffix`).
+- **Abrasive filaments on the Mk3:** both Mk3 printers have abrasive-safe nozzles, so
+  `PETG-CF @Mk3`, `PETG-CF @Mk3 0.6mm` and `PC-CF @Mk3` stay, and the warning is gone from
+  their notes. `CLAUDE.md` is corrected.
+- **Voron retraction is the printer's for every filament:** 0.6mm on the 0.4mm nozzle and
+  0.8mm on the 0.6mm nozzle (already the Voron printer presets' values). The per-filament
+  overrides are removed: PLA and HTPLA 1mm -> 0.6 / 0.8, `PETG @Voron` and `PETG-CF @Voron`
+  1mm -> 0.6, and **[pick]** `PA6 @Voron` 3mm -> 0.6 / 0.8. PA6's 3mm was the vendor's
+  number for that filament; I took your answer to cover it because the PA6-CF notes
+  record that long nylon retractions clog this hotend. To restore it, put
+  `filament_retract_length: 3` back in PA6's Voron block in `source/filaments/nylon.yaml`.
+  PA6-CF keeps its own 0.8mm (it applies on the XL too).
+- **Mk3 firmware is 3.13:** linear advance 1.5 is supported, so the values stand. The
+  start gcode of the four Mk3 printer presets now says `M115 U3.13.0` (was `U3.8.1`).
+  That line makes the printer offer an update when its firmware is older than the
+  number, so 3.13.0 keeps it quiet. Prusa's current presets say 3.14.1.
+- **PLA Pro:** 10 mm³/s was set because 15 gave extrusion problems on long, fast moves.
+  XL and Mk3 keep 10 on any nozzle and get 15 at 0.6mm; the Voron runs 15 (0.4mm) and 20
+  (0.6mm). New presets: `PLA Pro @Voron`, `PLA Pro @Voron 0.6mm`, `PLA Pro @XL HF0.6mm`,
+  `PLA Pro @Mk3`, `PLA Pro @Mk3 0.6mm`. They take everything else from PLA on that
+  printer. Delete a variant under `PLA Pro` in `source/filaments/pla.yaml` to drop one.
+- **[pick] `Slow @XLIS HF0.6mm` layer height 0.32 -> 0.25**, following your change to
+  Normal. Prusa has no 0.25mm STRUCTURAL preset for that nozzle, so Slow keeps
+  `0.32mm STRUCTURAL @XLIS HF0.6` as its base (for the speeds) and sets the layer
+  height. It still has one more top and one more bottom layer than Normal.
+
 ## Questions only you can answer
 
 - **`PET-CF @Voron 0.6mm` pressure advance** is 0.01; its old notes said 0.04.
-- **Abrasive filaments on the Mk3:** `PETG-CF @Mk3` and `PC-CF @Mk3` are now marked
-  abrasive, with a note that the Mk3 has no abrasive-safe nozzle. Should they exist?
-- **`PLA soluble @XL`** has `filament_soluble` off and differs from PLA only by name.
 - **Easy Nylon** has cooling on for the Mk3 and off for the Voron.
 - **Calibration records:** only `PET-CF @Voron 0.6mm` (temperature and flow, 2026-09-05)
   and `ABS @Mk3` (flow, 2019-12-12) had evidence. Every other preset still says "none
@@ -104,8 +139,9 @@ The print presets were cleaned up a day later; their part starts at the heading
 
 ## PLA family
 
-The file went from 181 to 127 lines. PLA Pro, PLA Wood, PLA soluble and HTPLA are now
-`like: PLA` and hold only what differs from PLA. No preset was added, removed or renamed.
+The file went from 181 to 127 lines. PLA Pro, PLA Wood and HTPLA are
+`like: PLA` and hold only what differs from PLA. (Since then: `PLA soluble @XL` was
+removed and PLA Pro gained Voron and Mk3 presets; see the top of this file.)
 No calibration is recorded: no note, commit message or CLAUDE.md line says any PLA value
 was calibrated.
 
@@ -158,9 +194,8 @@ Kept different on purpose:
     Prusa Polymers.
 - Nozzle temperatures: Voron 230/230 (Rapido), XL 230/225 (Prusa), Mk3 215 and 225 at
   0.6. Different hotends, and the 0.6 Mk3 preset is hotter for flow.
-- `filament_retract_length` 1 on the Voron presets. It is the owner's PLA value, carried
-  over from the Mk3 preset when the Voron preset was made in 2024. Retraction length is
-  a calibration-type value.
+- (`filament_retract_length` 1 on the Voron presets was kept here at first; on 2026-12-06
+  it became the printer's 0.6 / 0.8. See the top of this file.)
 - Max volumetric speed per printer and nozzle: Voron 20 and 26, XL 15 and 30 at HF0.6
   (Prusa's), Mk3 15.
 - Voron cooling policy (fan 100% always, `min_print_speed` 15, slowdown 10 s,
@@ -170,35 +205,26 @@ Kept different on purpose:
 Open questions:
 - `PLA @Voron 0.6mm` got its pressure advance (0.0325) and slowdown by copying the 0.4mm
   preset in Sep 2026. Worth a PA calibration at 0.6.
-- Is 1 mm still the right PLA retraction on the Voron's Rapido 2 / G2E? It was tuned on
-  the Mk3. The Voron printer default is 0.6 (0.4 nozzle) and 0.8 (0.6 nozzle). A
-  retraction test would settle it.
 - `filament_vendor` is "(Unknown)" on the Voron and Mk3 and "Prusa Polymers" on the XL
   (from the base). If the PLA is one brand, set `filament_vendor` in PLA's `values`.
-- The Mk3 start gcode (`source/printers/mk3.yaml`) says `M115 U3.8.1`. The linear
-  advance 1.5 values need Prusa firmware 3.9 or newer. If the Mk3 still runs 3.8.x,
-  0.05 means almost no linear advance and the old K30/K18 were right.
 
 New bases: `PLA @Mk3`, `PLA @Mk3 0.6mm` -> `Prusament PLA`. The XL bases are unchanged
 (`Prusament PLA @XLIS`, now on the XL block; `Prusament PLA @XL HF0.6` on HF0.6).
 
 ### PLA Pro
 
-- No changes of its own. It still holds only `filament_max_volumetric_speed: 10`, now
-  in its XL block (it was at family level, but it is a per-printer value). It gets the
-  PLA changes above: pressure advance 0.022 at 0.6, and the tool-change settings now
-  from Prusa. Its colour stays orange.
+- `like: PLA`; max volumetric speed is its only difference. Revised 2026-12-06 with your
+  numbers: XL and Mk3 10 mm³/s (15 at 0.6mm), Voron 15 (0.4mm) and 20 (0.6mm). The 10
+  is deliberate: 15 gave extrusion problems on long, fast moves.
+- Presets: `PLA Pro @XL` (as before), and new on 2026-12-06 `PLA Pro @XL HF0.6mm`,
+  `PLA Pro @Voron`, `PLA Pro @Voron 0.6mm`, `PLA Pro @Mk3`, `PLA Pro @Mk3 0.6mm`.
 - Its explicit `base: Prusament PLA @XLIS` was dropped because it inherits the same base
   from PLA. Prusa has no generic PLA+ preset that would be closer.
 - Notes: Prusa's marketing sentence dropped. No notes.
 
 Kept different on purpose:
-- 10 mm³/s against PLA's 15. The owner set it, and it does not match any Prusa value.
-- The owner's XL cooling, `min_print_speed` 12 and slowdown 20, inherited from PLA.
-
-Open questions:
-- Which product is "PLA Pro", and was 10 mm³/s measured? If not, it could simply follow
-  PLA (delete the line).
+- Everything else is PLA's for that printer, including temperatures, pressure advance
+  and cooling. Nothing is calibrated for PLA Pro itself.
 
 ### PLA Wood
 
@@ -223,21 +249,7 @@ Kept different on purpose:
 
 ### PLA soluble
 
-- Holds nothing but its name and `like: PLA`. Its explicit base (the same as PLA's) was
-  dropped. It gets the PLA changes: pressure advance 0.022 at 0.6, and the tool-change
-  settings from Prusa.
-- Notes: Prusa's marketing sentence dropped.
-
-Kept different on purpose:
-- The owner's XL cooling, `min_print_speed` 12 and slowdown 20, inherited from PLA.
-
-Open questions:
-- `filament_soluble` is false, the same as plain PLA. If this filament really dissolves
-  (a support material), add `filament_soluble: true` to its `values`. PrusaSlicer then
-  treats it as soluble support and does not purge it into object infill. If it is PVA
-  or BVOH, Prusa's `Verbatim BVOH @XL` or `PrimaSelect PVA+ @XL` would be a closer base,
-  with different temperatures and cooling. As it stands, the preset is just a second
-  name for PLA.
+Removed by you on 2026-12-06.
 
 ### HTPLA
 
@@ -331,8 +343,8 @@ Prusa's system preset and will change when Prusa changes it.
 Kept different on purpose:
 - Voron cooling (fan always on, 20-50%, 85% bridges, dynamic overhang fan), bed 85,
   245/250C and flow 0.98: this is the owner's own Voron preset.
-- Voron retraction of 1mm on 0.4mm only (0.6mm uses the printer's 0.8mm). It is a
-  calibration-type value somebody set; nothing says it is wrong.
+- (Voron retraction of 1mm on the 0.4mm nozzle was kept here at first; on 2026-12-06 it
+  became the printer's 0.6mm. See the top of this file.)
 - `PETG @XL` `extrusion_multiplier` 0.95 (Prusa 1.0) and `PETG @Mk3` 0.97: owner-set flow values.
 - Mk3 temperatures: 245C (`PETG @Mk3`) and 250/250C (`PETG @Mk3 0.6mm`). The Mk3 has a Revo
   hotend and its PETG temperatures were tuned by hand in the past ("lower Revo temps",
@@ -355,8 +367,8 @@ Open questions:
   pressure advance (0.045) on the Voron, flow, temperatures, and the XL and Mk3 values below.
   Explicit values went from 70 to 18.
 - **[fix]** `PETG-CF @XL`, `PETG-CF @Mk3` and `PETG-CF @Mk3 0.6mm` `filament_abrasive`
-  false -> true. A CF filament is abrasive on every printer. The Mk3 has no abrasive-safe
-  nozzle; printing it there wears the brass nozzle, which is your call. The notes say so.
+  false -> true. A CF filament is abrasive on every printer. (Both Mk3 printers have
+  abrasive-safe nozzles: confirmed 2026-12-06.)
 - **[fix]** `PETG-CF @Mk3` base `Generic PET` -> `Prusament PETG Carbon Fiber`, and
   `PETG-CF @Mk3 0.6mm` base `Generic PET` -> `Prusament PETG Carbon Fiber @0.6 nozzle`.
   These are Prusa's presets for this material on the MK3S. The temperatures, flow, max
@@ -372,9 +384,8 @@ Open questions:
 - **[pick]** `PETG-CF @Mk3` `extrusion_multiplier` 1.0 -> 0.97. Nobody chose the 1.0: it is
   the default, which came through the Generic base. It now inherits PETG's Mk3 flow, which is
   yours. The 0.6mm preset keeps its own 0.9.
-- **[pick]** `PETG-CF @Voron` (0.4mm) `filament_retract_length` printer default (0.8mm) -> 1mm,
-  inherited from `PETG @Voron`. Siblings on the same nozzle should agree unless the material
-  gives a reason.
+- `PETG-CF @Voron` (0.4mm) retraction follows `PETG @Voron`: since 2026-12-06 that is the
+  printer's 0.6mm.
 - **[pick]** `filament_cost` is 40 on every preset (it was 40 on the Voron, 50 on the XL and
   70 on the Mk3). I took the Voron's, as the most recently made.
 - **[pick]** `PETG-CF @XL` `filament_colour` #BBBBBB -> #FF8000, matching the Voron and Mk3
@@ -722,8 +733,8 @@ Kept different on purpose:
   `bridge_fan_speed` 20, `fan_below_layer_time` 20, `slowdown_below_layer_time` 20,
   `min_print_speed` 10. `filament_vendor: (Unknown)` is stated at family level too, so the base's
   "Filatech" does not show through.
-- `PA6 @Voron` keeps 3mm retraction, 300C and fan up to 10%. Its `extrusion_multiplier` went
-  0.76 -> 0.97 on 2026-12-06 (see the top of this file).
+- `PA6 @Voron` keeps 300C and fan up to 10%. On 2026-12-06 its `extrusion_multiplier` went
+  0.76 -> 0.97 and its retraction 3mm -> the printer's 0.6 / 0.8 (see the top of this file).
 - XL/Mk3 temperatures (285), beds (60 on the XL, 50 on the Mk3), max flow 5, and retraction (XL 3mm at
   40/40; Mk3 2mm at 40/40 with 0.2 lift) are the owner's values, not old Prusa ones.
 
@@ -808,8 +819,7 @@ Kept different on purpose:
 ### PC-CF (Mk3)
 
 Now `like: PC`. New base: `Prusament PC Blend Carbon Fiber` (was `E3D PC-ABS`). It
-was a 2019 copy of PC that never got PC's later edits. Marked abrasive, with a
-one-line note that the Mk3 has no abrasive-safe nozzle.
+was a 2019 copy of PC that never got PC's later edits. Marked abrasive.
 
 - `filament_abrasive` false -> true. **[fix]** It is carbon filled. (The audit lists it
   as redundant because the base already says true; it is kept as a stated fact.)
@@ -929,8 +939,6 @@ Kept different on purpose: `filament_retract_length` 3 (Prusa 2.5), temperature 
 
 ### Open questions
 
-- **PC-CF on the Mk3**: it is abrasive and the Mk3 has no abrasive-safe nozzle. Should
-  the preset stay at all, or be restricted until a hardened nozzle is fitted?
 - **PC-ABS base and linear advance**: I used Prusament PC Blend because the preset is
   evidently made from it. If the filament really is a PC-ABS, `Filament PM PC-ABS` is the
   PC-ABS alternative (linear advance 0.04/0.04/0.02/0.01, but its cooling is fully off,
@@ -965,10 +973,9 @@ Same tags as above: **[pick]** a choice between alternatives with no strong reas
 
 - `Normal @XLIS 0.25mm`: `0.12mm SPEED @XLIS 0.25` (unchanged).
 - `Normal @XLIS 0.4mm`: `0.20mm SPEED @XLIS 0.4` (same 0.20mm layer height as before).
-- **[pick]** `Normal @XLIS HF0.6mm`: `0.32mm SPEED @XLIS HF0.6`. The preset never set a
-  layer height, so it printed at the slicer default 0.30mm; Prusa has HF0.6 SPEED presets
-  at 0.25, 0.32 and 0.40 and 0.32 is the nearest. Layer height 0.30 -> 0.32. The
-  alternative is `0.25mm SPEED @XLIS HF0.6` (Prusa's default for that printer).
+- `Normal @XLIS HF0.6mm`: `0.25mm SPEED @XLIS HF0.6`, Prusa's default for that nozzle
+  (your choice on 2026-12-06; I had picked 0.32mm). The preset never set a layer height
+  before, so it printed at the slicer default 0.30mm.
 - `Normal @Mk3 0.4mm`: `0.20mm SPEED @MK3` (same layer height).
 - **[pick]** `Normal @Mk3 0.6mm`: `0.35mm SPEED @0.6 nozzle MK3`, the only SPEED preset
   Prusa has for a 0.6 nozzle on the Mk3. Your layer height 0.25 is kept on top of it.
@@ -983,7 +990,7 @@ the same everywhere; where they were not, one was picked.
   on top surfaces, supports only where painted (enforcers), 2 support interface layers,
   min skirt length 20, skirt 2 layers high.
 - **[pick] Infill 15% rectilinear everywhere.** Four of the seven Normal presets had it
-  (`Normal @Voron`, `Normal @Voron 0.6mm`, `Normal @XLIS 0.4mm`, `Normal @Mk3 0.4mm`), and
+  (`Normal @Voron 0.4mm`, `Normal @Voron 0.6mm`, `Normal @XLIS 0.4mm`, `Normal @Mk3 0.4mm`), and
   you set both Voron presets to it on 2026-04-24 (the 0.6mm one from 50% gyroid). The
   alternatives that existed: 20% gyroid on `Normal @XLIS 0.25mm` (2026-04-13), 30% gyroid
   on `Normal @XLIS HF0.6mm` (2026-11-27), 25% adaptive cubic on `Normal @Mk3 0.6mm`. Those
@@ -1081,7 +1088,7 @@ accelerations, on every printer and nozzle Normal has, and Structural is built o
 - **New presets:** `Slow @Voron 0.6mm`, `Slow @XLIS 0.25mm`, `Slow @XLIS 0.4mm`,
   `Slow @XLIS HF0.6mm`, `Slow @Mk3 0.4mm`, `Slow @Mk3 0.6mm`. Delete a variant line in
   `source/prints/everyday.yaml` to drop one.
-- `Slow @Voron` (was `Slow @Voron 0.4mm`) lost what was not speed: perimeters 3 -> 2,
+- `Slow @Voron 0.4mm` lost what was not speed: perimeters 3 -> 2,
   infill 40% triangles -> Normal's 15% rectilinear, bottom layers 5 -> 3.
 
 ## Printer layers
@@ -1167,10 +1174,12 @@ XL writes binary G-code, so PrusaSlicer swaps the extension). Before:
 Every preset now has the default name (`<Family> @<Printer><slot>`). A 3MF project that
 names an old preset needs it re-selected.
 
-- `Slow @Voron 0.4mm` -> `Slow @Voron`.
+- `Slow @Voron 0.4mm`: name unchanged.
 - `Structural` -> `Structural @XLIS 0.4mm`.
-- `Tensile test 0.4mm` -> `Tensile test @Voron`.
-- New: `Structural @Voron`, `Structural @Mk3 0.4mm`.
+- `Tensile test 0.4mm` -> `Tensile test @Voron 0.4mm`.
+- `Normal @Voron` -> `Normal @Voron 0.4mm` (2026-12-06: Voron 0.4mm print presets carry
+  the nozzle in their name, like every other print preset).
+- New: `Structural @Voron 0.4mm`, `Structural @Mk3 0.4mm`.
 - **[fix]** `Normal @Mk3 0.6mm` was compatible with any printer with a 0.6mm nozzle
   (`nozzle_diameter[0]==0.6`), so it showed up for the Voron 0.6mm and the XL. It now uses
   the Mk3 0.6mm slot condition. Name unchanged.
@@ -1185,7 +1194,7 @@ accelerations are Slow's on every printer: on the XL that is Prusa's
 found that preset differs from SPEED only in speeds and accelerations, and that both ways
 slice to the same print time on the XL.
 
-- **New presets:** `Structural @Voron` and `Structural @Mk3 0.4mm`.
+- **New presets:** `Structural @Voron 0.4mm` and `Structural @Mk3 0.4mm`.
 - Voron parts and Tensile test are built on Structural, so they take Slow's speeds and
   accelerations too (on the Mk3: walls 25 / 45, accelerations 600 / 800).
 - **Renamed:** `Structural` -> `Structural @XLIS 0.4mm`; its own compatibility condition
@@ -1222,10 +1231,10 @@ wider first layer sticks better. Presets: `Voron parts @XLIS 0.4mm`, `Voron part
 `like: Structural` with 7 perimeters and 100% rectilinear infill (gyroid is not allowed at
 100%). Everything else comes from Structural.
 
-- **Renamed:** `Tensile test 0.4mm` -> `Tensile test @Voron`. **[fix]** its condition
+- **Renamed:** `Tensile test 0.4mm` -> `Tensile test @Voron 0.4mm`. **[fix]** its condition
   `nozzle_diameter[0]==0.4` matched every printer with a 0.4mm nozzle; it now uses the
   Voron 0.4mm slot condition.
-- `Tensile test @Voron`: infill 50% gyroid -> 100% rectilinear; speeds 60 everywhere ->
+- `Tensile test @Voron 0.4mm`: infill 50% gyroid -> 100% rectilinear; speeds 60 everywhere ->
   Slow's (external perimeter 50, perimeter, small perimeter, infill and solid infill 75,
   top 50, support 75); accelerations 2500/3000 -> Slow's 2000, external perimeter 1500; top and bottom layers
   6 -> 5 and minimum shells 1.5mm -> the Voron's 0.7/0.5 (no effect at 100% infill); scarf
@@ -1254,7 +1263,6 @@ wider first layer sticks better. Presets: `Voron parts @XLIS 0.4mm`, `Voron part
 
 ## Open questions
 
-- **XL HF0.6 layer height**: 0.32 (now) or 0.25 (Prusa's default for that nozzle)?
 - **Mk3 speeds**: kept as yours, though much slower than Prusa's SPEED (infill 75 against
   200). If that was not deliberate (or no longer needed), delete them from
   `source/printers/mk3.yaml` and Prusa's apply.

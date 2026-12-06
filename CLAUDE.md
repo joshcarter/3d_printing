@@ -62,6 +62,10 @@
 - Only the ObXidian heads are safe for abrasive filament. Check which head a
   CF/GF filament is assigned to before slicing.
 
+## Prusa MK3S (two printers)
+- Both have abrasive-safe nozzles, so CF/GF filaments are fine on them.
+- Both run firmware 3.13 (linear advance 1.5; the start gcode says `M115 U3.13.0`).
+
 ## Filament/printer restrictions
 - **PET-CF is best on the Voron** (Rapido 2 + Diamondback, calibrated at 305C).
   `PET-CF @XL` also exists as a compromise: ObXidian heads only, capped at
@@ -69,8 +73,7 @@
   flow. It was derived from the Voron PET-CF preset (fan off, cooling) with XL
   tool-change settings. Never make a PET-CF preset by copying PETG-CF and
   raising the temperature -- earlier Mk3/XL ones were deleted for exactly that,
-  since it's wrong on both cooling and flow. No PET-CF on the Mk3 (no
-  abrasive-safe nozzle).
+  since it's wrong on both cooling and flow. There is no PET-CF preset for the Mk3.
 - Siraya Tech Fibreheart PET-CF spec: 280-320C nozzle, 60-80C bed, cooling fan
   OFF, max volumetric 20 mm3/s at 320C (that figure assumes a large nozzle;
   expect 10-14 through a 0.4mm).
