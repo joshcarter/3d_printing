@@ -80,7 +80,7 @@ def import_variant(source: Source, path: Path, family: str | None, printer: str,
         fam = Family(fam.kind, fam.name, fam.file, fam.like, fam.notes, fam.layer, {**fam.printers, printer: block})
         layers, base = family_layers(source, kind, fam, printer, variant, below_variant=True, base=base)
         inherited_notes = block.notes if block.notes is not None else fam.notes
-        default_name = f"{family} @{p.labels[kind]}{p.slots[variant].suffix}"
+        default_name = f"{family} @{p.labels[kind]}{p.slots[variant].suffixes[kind]}"
     below = _below(source, layers, str(path), p.slots[variant].nozzle)
     if inherited_notes is None:
         inherited_notes = below.get(NOTES_KEY[kind], "")

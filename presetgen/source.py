@@ -116,7 +116,7 @@ class Slot:
 
     id: str
     nozzle: float | None
-    suffix: str
+    suffixes: dict[str, str]  # kind (filament/print) -> name suffix
     conditions: dict[str, str | None]  # kind (filament/print) -> compatible_printers_condition
 
 
@@ -429,7 +429,9 @@ def load_printer(root: Path, path: Path, schema: Schema, orca: OrcaSchema) -> Pr
         if nozzle is not None and (isinstance(nozzle, bool) or not isinstance(nozzle, (int, float))):
             raise SourceError(f"{w}: nozzle must be a number")
         conditions = {k: _str(c, f"{w}: condition") for k, c in _per_kind(v.get("condition"), f"{w}: condition").items()}
-        slots[vid] = Slot(vid, nozzle, _str(v.get("suffix", ""), f"{w}: suffix", optional=False), conditions)
+        suffixes = {k: _str(x, f"{w}: suffix.{k}", optional=False)
+                    for k, x in _per_kind(v.get("suffix", ""), f"{w}: suffix").items()}
+        slots[vid] = Slot(vid, nozzle, suffixes, conditions)
 
     layers, slot_layers = {}, {}
     for kind in FAMILY_DIRS:

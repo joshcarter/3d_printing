@@ -284,7 +284,7 @@ def resolve_family_output(source: Source, kind: str, family: Family, printer: st
     v = block.variants[variant]
     layers, base = family_layers(source, kind, family, printer, variant)
     chain = like_chain(source.families[kind], family)
-    name = v.name or f"{family.name} @{p.labels[kind]}{p.slots[variant].suffix}"
+    name = v.name or f"{family.name} @{p.labels[kind]}{p.slots[variant].suffixes[kind]}"
     out = Output(kind, name, family.name, printer, variant, family.file, base,
                  [f.name for f in reversed(chain[:-1])], {}, {}, dict(v.calibration), "")
     notes = v.notes if v.notes is not None else block.notes if block.notes is not None else family.notes

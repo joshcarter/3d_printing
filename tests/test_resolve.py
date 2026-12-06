@@ -20,6 +20,13 @@ def test_one_output_per_declared_variant_and_default_names(tmp_path):
     }  # Root has no printers: abstract, no output
 
 
+def test_suffix_can_differ_between_filament_and_print_presets(tmp_path):
+    printer = FILES["source/printers/p.yaml"].replace(
+        'suffix: " 0.6mm"', 'suffix: {filament: " wide", print: " 0.6mm nozzle"}')
+    names = set(outputs(tmp_path, {"source/printers/p.yaml": printer}))
+    assert {("filament", "Child @P wide"), ("print", "Normal @P 0.6mm nozzle")} <= names
+
+
 def test_layer_order(tmp_path):
     o = outputs(tmp_path)[("filament", "Child @P")]
     v = o.values
