@@ -105,8 +105,9 @@ Your answers, and what they changed:
   the 0.4mm preset); say so if you want those to carry `0.4mm` too. It is one line in
   `source/printers/voron.yaml` (`suffix`).
 - **Abrasive filaments on the Mk3:** both Mk3 printers have abrasive-safe nozzles, so
-  `PETG-CF @Mk3`, `PETG-CF @Mk3 0.6mm` and `PC-CF @Mk3` stay, and the warning is gone from
-  their notes. `CLAUDE.md` is corrected.
+  `PETG-CF @Mk3` and `PETG-CF @Mk3 0.6mm` stay, and the warning is gone from their
+  notes (`PC-CF @Mk3` stayed too, until the PC family was removed later that day).
+  `CLAUDE.md` is corrected.
 - **Voron retraction is the printer's for every filament:** 0.6mm on the 0.4mm nozzle and
   0.8mm on the 0.6mm nozzle (already the Voron printer presets' values). The per-filament
   overrides are removed: PLA and HTPLA 1mm -> 0.6 / 0.8, `PETG @Voron` 1mm -> 0.6
@@ -128,6 +129,34 @@ Your answers, and what they changed:
   Normal. Prusa has no 0.25mm STRUCTURAL preset for that nozzle, so Slow keeps
   `0.32mm STRUCTURAL @XLIS HF0.6` as its base (for the speeds) and sets the layer
   height. It still has one more top and one more bottom layer than Normal.
+
+## Answered on 2026-12-06, second round
+
+- **`PET-CF @Voron 0.6mm` pressure advance 0.01 stands.** You believe it is a calibrated
+  value; the old notes' 0.04 was stale. No `pa:` calibration date is recorded because the
+  test date is not known; add one in `source/filaments/petg.yaml` if you remember it.
+- **PA6 and PA612 retraction on the XL and Mk3 now follows the printer,** which is what
+  Prusa's own nylon presets do (its `Filatech PA` base sets no retraction).
+  - `PA6 @XL` and `PA612 @XL`: length 3mm -> 0.8mm on the 0.4mm nozzle (0.7mm on the
+    0.6mm), retract speed 40 -> 35 mm/s, deretract speed 40 -> 25 mm/s.
+  - `PA6 @Mk3` and `PA612 @Mk3`: length 2mm -> 0.8mm, lift 0.2 -> 0.4mm, retract speed
+    40 -> 35 mm/s, deretract speed 40 -> the retract speed (35).
+  You asked for this because of the 3mm on the XL; I took it to cover the Mk3's 2mm as
+  well, since it is the same pair of presets. To have the Mk3's back, put
+  `filament_retract_length: 2`, `filament_retract_lift: 0.2`, `filament_retract_speed: 40`
+  and `filament_deretract_speed: 40` in PA6's Mk3 block in `source/filaments/nylon.yaml`.
+- **`Easy Nylon @Mk3` cooling is off, matching the Voron:** `cooling` on -> off,
+  `max_fan_speed` 5 -> 0, and **[pick]** `bridge_fan_speed` 40 -> 20, the Voron's value
+  (the 40 came from the Taulman Bridge base). The fan settings now sit at family level,
+  so both printers share them. `min_print_speed` 10 -> 15 (the base's; it has no effect
+  with cooling off). Its 2mm retraction was not touched.
+- **The PC family is removed from the Mk3:** `PC @Mk3`, `PC-CF @Mk3` and `PC-ABS @Mk3`
+  are gone (you no longer print PC on that printer), with their open questions. A 3MF
+  project that uses one needs another filament selected. To get one back:
+  `git show db560d1:"prusaslicer_settings/filament/NAME.ini"` for the preset, or
+  `git show db560d1:source/filaments/other.yaml` for the source.
+- **PETG-CF on the Mk3 has less fan and Evolv purges 100%:** see the PETG-CF and Evolv
+  sections.
 
 ## Per-filament acceleration limits removed (2026-12-06)
 
@@ -157,8 +186,6 @@ selected. They can be restored from git (`git show 388bdcc:"prusaslicer_settings
 
 ## Questions only you can answer
 
-- **`PET-CF @Voron 0.6mm` pressure advance** is 0.01; its old notes said 0.04.
-- **Easy Nylon** has cooling on for the Mk3 and off for the Voron.
 - **Calibration records:** only `PET-CF @Voron 0.6mm` (temperature and flow, 2026-09-05)
   and `ABS @Mk3` (flow, 2019-12-12) had evidence. Every other preset still says "none
   recorded"; add `calibration:` to the ones you trust.
@@ -486,9 +513,7 @@ Kept different on purpose:
   direction. Neither is calibrated.
 
 Open questions:
-- `PET-CF @Voron 0.6mm` pressure advance: the PrusaSlicer preset has used 0.01 since it was
-  made, but its notes said 0.04, which the Orca preset still had then. I kept 0.01. The pressure
-  advance test will settle it.
+- (Answered 2026-12-06: `PET-CF @Voron 0.6mm` pressure advance 0.01 is your calibrated value.)
 - `PET-CF @XL` `filament_type` is `PET-CF`. Prusa types its own PET-CF presets `PET`, which the XL
   firmware's filament check recognises. If the printer complains about a type mismatch, use `PET`
   in the XL block.
@@ -729,8 +754,8 @@ Kept different on purpose:
 - Multi-material settings: none.
 
 Kept different on purpose:
-- `Easy Nylon @Mk3` keeps the owner's cooling: `cooling` on, `max_fan_speed` 5, `min_print_speed` 10
-  (Prusa's Taulman Bridge has cooling off). This differs from the Voron, which has cooling off.
+- (Changed 2026-12-06: `Easy Nylon @Mk3` cooling is now off, like the Voron's. See the top of
+  this file.)
 - `Easy Nylon @Mk3` keeps `filament_retract_length` 2 (the owner set it; it is not an old Prusa
   value).
 - `Easy Nylon @Mk3` keeps first-layer bed 60 over bed 50. `audit` matches the 60 to Prusa 1.5.0, but
@@ -767,8 +792,9 @@ Kept different on purpose:
   "Filatech" does not show through.
 - `PA6 @Voron` keeps 300C and fan up to 10%. On 2026-12-06 its `extrusion_multiplier` went
   0.76 -> 0.97 and its retraction 3mm -> the printer's 0.6 / 0.8 (see the top of this file).
-- XL/Mk3 temperatures (285), beds (60 on the XL, 50 on the Mk3), max flow 5, and retraction (XL 3mm at
-  40/40; Mk3 2mm at 40/40 with 0.2 lift) are the owner's values, not old Prusa ones.
+- XL/Mk3 temperatures (285), beds (60 on the XL, 50 on the Mk3) and max flow 5 are the owner's
+  values, not old Prusa ones. The retraction (XL 3mm at 40/40; Mk3 2mm at 40/40 with 0.2 lift)
+  was the owner's too; on 2026-12-06 it was dropped for the printer's (see the top of this file).
 
 ### PA612
 
@@ -780,14 +806,10 @@ Kept different on purpose:
 
 ### Open questions
 
-- `PA6 @XL` uses a 3mm retraction. The PA6-CF notes say 3mm is too long for the Nextruder (it pulls
-  molten nylon into the heatbreak). Should unfilled PA6/PA612 on the XL also drop to the printer's
-  0.8mm?
 - What is "Easy Nylon"? The $35 cost matches SUNLU Easy PA (a PA6/66 copolymer). If so, set
   `filament_vendor: SUNLU` at family level and drop the `(Unknown)` override.
 - Should PA6's cooling (fan up to 10%, bridge 20%) follow PA6-CF's fan-off policy? It was left
   alone because unfilled nylon may want a little fan.
-- `Easy Nylon @Mk3` has cooling on, but `Easy Nylon @Voron` has it off. Which is intended?
 
 
 ## Flexible and other materials
@@ -797,79 +819,9 @@ at it. **[fix]** means the old value was clearly stale or wrong. No preset in th
 two files has calibration evidence (no notes, and the commit messages say nothing
 about calibration), so no `calibration:` was recorded.
 
-### PC-ABS (Mk3)
+### PC, PC-CF and PC-ABS (Mk3)
 
-New base: `Prusament PC Blend` (it had none). Its vendor (`Prusa Polymers`),
-colour, temperatures (275) and every cooling value were already exactly Prusament PC
-Blend's, so it was evidently made from that preset. On that base it reduces to type,
-cost, density, bed temperature and retract lift.
-
-- `PC-ABS @Mk3`: `start_filament_gcode` `''` (no linear advance) -> the Mk3 template
-  with `pressure_advance` {0.25: 0.07, 0.4: 0.07, 0.6: 0.04, 0.8: 0.02}, Prusament PC
-  Blend's linear advance 1.5 values. **[fix]** An empty start gcode sent no linear
-  advance at all. Prusa's own PC-ABS presets (E3D, Filatech, Filament PM) use
-  0.04/0.04/0.02/0.01 instead; see Open questions.
-- `PC-ABS @Mk3`: `filament_max_volumetric_speed` 0 (unlimited) -> 8, from the base.
-  **[fix]** 0 is the PrusaSlicer default, left over because the preset had no base.
-- `end_filament_gcode` `''` -> the base's comment-only line (no effect).
-- Multi-material keys deleted (they now come from the base): `filament_ramming_parameters`,
-  `filament_cooling_*`, `filament_loading_speed*`, `filament_unloading_speed`,
-  `filament_minimal_purge_on_wipe_tower`, `filament_spool_weight`. They were copied
-  along an ASA lineage.
-
-Kept different on purpose:
-- `bed_temperature`/`first_layer_bed_temperature` 105 (Prusa 115/110): the owner's.
-- `filament_retract_lift` nil (Prusa 0.2): stated as `null`, so the Mk3 printer
-  preset's lift still applies.
-- `filament_type` PC-ABS, `filament_cost` 84, `filament_density` 1.17: facts about this
-  filament.
-
-### PC (Mk3)
-
-New base: `Prusament PC Blend` (was `E3D PC-ABS`, a PC-ABS preset). It is Prusa's
-polycarbonate preset for the MK3S.
-
-- `pressure_advance` {0.25: 30, 0.4: 30, 0.6: 18, 0.8: 30} (linear advance 1.0) ->
-  {0.25: 0.07, 0.4: 0.07, 0.6: 0.04, 0.8: 0.02}, the base's linear advance 1.5 values.
-  **[fix]**
-- `disable_fan_first_layers` 3 -> 4, from the base. **[fix]** 3 is the PrusaSlicer
-  default.
-- Deleted `bridge_fan_speed` 30 and `slowdown_below_layer_time` 20: stale copies of old
-  Prusa values that the new base gives anyway (no effect).
-
-Kept different on purpose:
-- Restored the old cooling over the new base's: `cooling` off, `max_fan_speed` 30,
-  `fan_below_layer_time` 20. Also restored `first_layer_bed_temperature` 100 and
-  `filament_retract_lift` nil (the printer preset's lift; Prusa says 0.2). PC-CF
-  inherits all of these.
-- `temperature`/`first_layer_temperature` 285 (Prusa 275), `filament_max_volumetric_speed`
-  6 (owner set it in October 2019), `bed_temperature` 105 (owner set it in December
-  2019).
-- `filament_colour`, `filament_cost` 35, `filament_density` 1.2,
-  `filament_vendor` (Unknown): facts about this filament.
-
-### PC-CF (Mk3)
-
-Now `like: PC`. New base: `Prusament PC Blend Carbon Fiber` (was `E3D PC-ABS`). It
-was a 2019 copy of PC that never got PC's later edits. Marked abrasive.
-
-- `filament_abrasive` false -> true. **[fix]** It is carbon filled. (The audit lists it
-  as redundant because the base already says true; it is kept as a stated fact.)
-- `pressure_advance` 30/30/18/30 (linear advance 1.0) -> 0.07/0.07/0.04/0.02, inherited
-  from PC (the same values as the new base). **[fix]**
-- `extrusion_multiplier` 1 -> 1.04, from the new base. **[fix]** 1 is the PrusaSlicer
-  default.
-- `disable_fan_first_layers` 3 -> 4, from the base. **[fix]** 3 is the PrusaSlicer
-  default.
-
-Kept different on purpose:
-- Restored over the new base: `filament_max_volumetric_speed` 11, `bed_temperature` 100.
-  It inherits PC's restored cooling (off, fan 20-30%, `fan_below_layer_time` 20; Prusa
-  has 10 for PC-CF) and first-layer bed 100.
-- `temperature`/`first_layer_temperature` 275 (Prusa 285, and PC is 285). The owner set
-  these in 2019; I did not move them without a reason.
-- `filament_colour` #3A80CA: equal to a 2019 Prusa value, but kept so that PC-CF does
-  not show up in PC's purple. `filament_cost` 50.
+Removed on 2026-12-06 at your request (see the top of this file).
 
 ### PP+GF30 (Voron)
 
@@ -971,20 +923,9 @@ Kept different on purpose: `filament_retract_length` 3 (Prusa 2.5), temperature 
 
 ### Open questions
 
-- **PC-ABS base and linear advance**: I used Prusament PC Blend because the preset is
-  evidently made from it. If the filament really is a PC-ABS, `Filament PM PC-ABS` is the
-  PC-ABS alternative (linear advance 0.04/0.04/0.02/0.01, but its cooling is fully off,
-  where yours has 20% fan). What brand is it? `filament_vendor` comes from the base and
-  says Prusa Polymers.
 - **PP+GF30 vendor**: `filament_vendor` says Prusa Polymers, left over from the
   `ABS @Voron` it was copied from. Who makes it? Its colour (#FFF2EC) and volumetric
   speed (11) come from the same copy.
-- **PC bed temperatures**: the old values are kept, so they still disagree: PC 105
-  (first layer 100), PC-CF 100/100, PC-ABS 105/105, where Prusa uses 115/110. Pick one?
-- **PC and PC-CF cooling and PC-CF max volumetric speed (11)**: these were restored as
-  the owner's. In the old files they were not set by the source but came from the
-  `E3D PC-ABS` base, so they may be E3D's values rather than choices. If so, delete them
-  and Prusa's PC Blend values apply.
 - **Evolv**: what is the product? `filament_type` is PVB, but every other setting is a
   BVOH-type soluble support.
 

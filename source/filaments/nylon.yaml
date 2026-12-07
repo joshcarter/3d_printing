@@ -45,23 +45,24 @@ Bridge:
 Easy Nylon:
   values:
     bed_temperature: 50
+    # Cooling, the same on both printers: fan off, except 20% on bridges.
+    bridge_fan_speed: 20
+    cooling: false
     filament_colour: '#DEE0E6'
     filament_cost: 35
     filament_density: 1.13
     filament_type: PA
+    max_fan_speed: 0
+    min_fan_speed: 0
   printers:
     voron:
       vars: {pressure_advance: 0.04}
       values:
-        bridge_fan_speed: 20
-        cooling: false
         extrusion_multiplier: 0.9
         fan_below_layer_time: 20
         filament_max_volumetric_speed: 7
         first_layer_bed_temperature: 50
         first_layer_temperature: 260
-        max_fan_speed: 0
-        min_fan_speed: 0
         min_print_speed: 20
         slowdown_below_layer_time: 20
         temperature: 260
@@ -72,15 +73,10 @@ Easy Nylon:
       vars:
         pressure_advance: {0.25: 0.08, 0.4: 0.08, 0.6: 0.04, 0.8: 0.02}
       values:
-        # The owner's cooling: on, fan up to 5% (Prusa's Taulman Bridge has it off).
-        # slowdown_below_layer_time follows the base (the old 20 was a stale Prusa copy).
-        cooling: true
         filament_retract_length: 2
         # Not Taulman (the base's vendor); the brand is not recorded.
         filament_vendor: (Unknown)
         first_layer_bed_temperature: 60
-        max_fan_speed: 5
-        min_print_speed: 10
       variants:
         all: {}
 
@@ -118,12 +114,11 @@ PA6:
       vars:
         pressure_advance: {0.25: 0.14, 0.4: 0.05, 0.6: 0.025}
         heatbreak_temp: 45
+      # Retraction is the printer's, as in Prusa's own PA presets (the old 3mm was a lot
+      # for nylon in a direct-drive hotend).
       values:
         bed_temperature: 60
-        filament_deretract_speed: 40
         filament_max_volumetric_speed: 5
-        filament_retract_length: 3
-        filament_retract_speed: 40
         first_layer_bed_temperature: 60
         first_layer_temperature: 285
         temperature: 285
@@ -134,13 +129,10 @@ PA6:
       vars:
         # 0.04 was set by hand for PA612 (LA 1.5); Prusa's base agrees at 0.25/0.4.
         pressure_advance: {0.25: 0.04, 0.4: 0.04, 0.6: 0.02, 0.8: 0.01}
+      # Retraction is the printer's, as on the XL.
       values:
         bed_temperature: 50
-        filament_deretract_speed: 40
         filament_max_volumetric_speed: 5
-        filament_retract_length: 2
-        filament_retract_lift: 0.2
-        filament_retract_speed: 40
         first_layer_bed_temperature: 50
         first_layer_temperature: 285
         temperature: 285

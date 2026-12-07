@@ -175,8 +175,8 @@ PET-CF:
             filament_max_volumetric_speed: 10
         '0.6':
           calibration: {temp: 2026-09-05, flow: 2026-09-05}
-          # Uncalibrated. The preset has run at 0.01 since it was made, though its old
-          # notes said 0.04 (the 0.4mm value, still in the Orca preset then).
+          # 0.01 is the owner's calibrated value (confirmed 2026-12-06; the test date is
+          # not recorded, so there is no `pa:` entry). The old notes' 0.04 was stale.
           vars: {pressure_advance: 0.01}
           values:
             filament_max_volumetric_speed: 16
