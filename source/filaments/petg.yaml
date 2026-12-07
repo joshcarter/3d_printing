@@ -111,6 +111,12 @@ PETG-CF:
       variants:
         all: {}
     mk3:
+      # Less fan than PETG, for layer strength: Prusa's numbers for its own PETG-CF.
+      # The rest of the Mk3 tuning (bed, retraction, slowdown) is PETG's.
+      values:
+        bridge_fan_speed: 50
+        max_fan_speed: 50
+        min_fan_speed: 30
       variants:
         all:
           base: Prusament PETG Carbon Fiber

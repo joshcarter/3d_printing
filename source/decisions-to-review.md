@@ -406,8 +406,13 @@ Open questions:
   yours: `min_fan_speed` 30 -> 60 and `disable_fan_first_layers` 3 -> 2 (both were the old
   Generic base's values), and `full_fan_speed_layer` 0 -> 3 (0 was the slicer default). On
   `PETG-CF @Mk3 0.6mm` the retraction speeds are now 20/10 with 0.1 restart extra (they were
-  the printer's). The bed stays 85 and the slowdown stays 30. If CF needs less fan, put
-  `max_fan_speed: 75` and `bridge_fan_speed: 75` back in the PETG-CF Mk3 block.
+  the printer's). The bed stays 85 and the slowdown stays 30.
+  **Fan speeds changed again on 2026-12-06, at your request:** PETG's fan was too much for
+  a carbon-fibre filament, so both PETG-CF Mk3 presets now use the numbers from Prusa's own
+  PETG-CF preset: `min_fan_speed` 30, `max_fan_speed` 50, `bridge_fan_speed` 50. Against
+  your old preset that is min 30 unchanged, max 75 -> 50 and bridge 75 -> 50. To have your
+  old 75s back, change the two values in the PETG-CF Mk3 block of
+  `source/filaments/petg.yaml`.
 - **[pick]** `PETG-CF @Mk3` `extrusion_multiplier` 1.0 -> 0.97. Nobody chose the 1.0: it is
   the default, which came through the Generic base. It now inherits PETG's Mk3 flow, which is
   yours. The 0.6mm preset keeps its own 0.9.
@@ -905,9 +910,9 @@ better than `Prusament PVB @XL` despite `filament_type` PVB.
   for this filament, so the two cooling keys have almost no effect.)
 - Multi-material keys deleted (they now come from the base): ramming, cooling moves,
   load/unload times and speeds, stamping, `filament_minimal_purge_on_wipe_tower` 50 -> 35
-  and `filament_purge_multiplier` 100% -> 200%. Nine of these were copies of Prusa's 2.0.2
-  values. The purge change is the one to watch: Prusa now purges twice as much after this
-  filament.
+  (`filament_purge_multiplier` was among them and went 100% -> 200%; you set it back to
+  100% on 2026-12-06, and it is now stated in the Evolv XL block). Nine of these were
+  copies of Prusa's 2.0.2 values.
 
 Kept different on purpose:
 - `bed_temperature`/`first_layer_bed_temperature` 80 (Prusa 60), `filament_max_volumetric_speed`
