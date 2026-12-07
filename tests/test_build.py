@@ -126,3 +126,40 @@ def test_out_dir_writes_the_tree_without_a_manifest(project, tmp_path):
     build.write_tree(out, build.generate(source, resolve_all(source)))
     assert (out / PLA).exists() and (out / "ps/printer/P 0.4.ini").exists()
     assert not (project / build.MANIFEST).exists() and not (project / "ps/filament").exists()
+
+
+LOCAL = {"source/defaults.yaml": "filament:\n  values: {end_filament_gcode: '; ${source_dir}/bed/model.stl'}\n"}
+
+
+def test_output_using_source_dir_is_machine_local(project):
+    """`${source_dir}` is this checkout's source/ path; files that hold it are recorded in the local manifest."""
+    r = run(project, overrides=LOCAL)
+    assert r.ok
+    assert f"; {project.resolve().as_posix()}/source/bed/model.stl" in (project / PLA).read_text()
+    local = json.loads((project / build.LOCAL_MANIFEST).read_text())["files"]["prusaslicer"]
+    assert PLA in local and local[PLA] == build.sha256((project / PLA).read_bytes())
+    committed = ps_files(project)
+    assert committed and not set(committed) & set(local)
+    assert project.resolve().as_posix() not in (project / build.MANIFEST).read_text()
+    assert set(committed) | set(local) == set(r.written)
+
+    r = run(project)  # a second build knows the local files as its own
+    assert r.ok and not r.written and not r.adopted
+
+    edit(project / PLA, "temperature = 225", "temperature = 230")  # drift is still caught
+    r = run(project)
+    assert list(r.drift) == [PLA]
+    assert PLA in json.loads((project / build.LOCAL_MANIFEST).read_text())["files"]["prusaslicer"]
+    assert run(project, force=True).ok
+
+
+def test_output_that_stops_using_source_dir_returns_to_the_committed_manifest(project):
+    run(project, overrides=LOCAL)
+    r = run(project, overrides={"source/defaults.yaml": "filament:\n  values: {filament_cost: 10}\n"})
+    assert r.ok and PLA in r.written
+    assert PLA in ps_files(project) and not (project / build.LOCAL_MANIFEST).exists()
+
+
+def test_source_dir_cannot_be_set_as_a_var(project):
+    with pytest.raises(ValueError, match="built in"):
+        run(project, overrides={"source/defaults.yaml": "filament:\n  vars: {source_dir: /x}\n"})

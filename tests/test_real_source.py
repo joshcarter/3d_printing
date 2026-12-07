@@ -1,5 +1,7 @@
 """The real source/ against the preset files on disk (read only), and the CLI on the fixture."""
 
+import subprocess
+
 import pytest
 
 from presetgen import build, cli
@@ -19,11 +21,24 @@ def test_real_source_matches_the_presets_on_disk(bundles):
     for g in generated:
         path = REPO / g.rel
         if not path.exists():
-            found[g.rel] = "missing"
+            if not g.local:  # a machine-local preset is not committed: `build` writes it
+                found[g.rel] = "missing"
         elif diffs := build.differences(source, g):
             found[g.rel] = [(d.key, d.a, d.b) for d in diffs]
     assert found == {}
     assert generated
+
+
+def test_machine_local_outputs_are_git_ignored(bundles):
+    """A preset that names this checkout's location differs per machine, so git must not track it."""
+    if not (REPO / ".git").exists() or not (REPO / "source" / "presetgen.yaml").exists():
+        pytest.skip("not a git checkout with source/")
+    source = load_source(REPO)
+    local = [g.rel for g in build.generate(source, resolve_all(source)) if g.local] + [build.LOCAL_MANIFEST]
+    tracked = subprocess.run(["git", "ls-files", "--", *local], cwd=REPO, capture_output=True, text=True, check=True)
+    assert tracked.stdout.splitlines() == []
+    for rel in local:
+        assert subprocess.run(["git", "check-ignore", "-q", "--", rel], cwd=REPO).returncode == 0, rel
 
 
 def test_cli_diff_explain_and_build_out(tmp_path, capsys):

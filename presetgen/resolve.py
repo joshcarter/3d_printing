@@ -27,11 +27,15 @@ from presetgen import codec
 from presetgen.codec import Value
 from presetgen.presetfile import NOTES_HEADER_MARKER, RUNTIME_KEYS, effective_config
 from presetgen.schema import NOTES_KEY
-from presetgen.source import (CALIBRATION_STEPS, FAMILY_DIRS, Family, Layer, NozzleMap, Source, SourceError, like_chain,
-                              scalar_text)
+from presetgen.source import (CALIBRATION_STEPS, FAMILY_DIRS, SOURCE_DIR, Family, Layer, NozzleMap, Source, SourceError,
+                              like_chain, scalar_text)
 from presetgen.vendor import UnknownPresetError
 
 BUILTIN = "PrusaSlicer built-in default"
+# Built-in var: the absolute path of this checkout's source/ directory, for values that
+# name a file kept there (a bed model). An output that uses it is right for this machine
+# only (build.Generated.local).
+SOURCE_DIR_VAR = "source_dir"
 CALIBRATION_LABELS = {"temp": "temp", "flow": "flow", "pa": "PA", "max_flow": "max flow", "retraction": "retraction"}
 
 
@@ -251,22 +255,31 @@ def notes_header(out: Output) -> str:
 
 # --- outputs ---------------------------------------------------------------------
 
+def source_dir_text(source: Source) -> str:
+    """What `${source_dir}` stands for: the absolute path of this checkout's source/ directory."""
+    return (source.root / SOURCE_DIR).as_posix()
+
+
 def _finish(source: Source, out: Output, layers: list[Layer], notes: str | None) -> Output:
     """Merge layers, substitute templates, check values, add inherits and notes."""
     kind = out.kind
     values, out.vars, out.provenance, out.var_provenance = merge(layers)
     nozzle = source.printers[out.printer].slots[out.variant].nozzle
+    if SOURCE_DIR_VAR in out.vars:
+        raise ResolveError(f"{out.var_provenance[SOURCE_DIR_VAR][-1][0]}: ${{{SOURCE_DIR_VAR}}} is built in "
+                           f"(the absolute path of {SOURCE_DIR}/) and cannot be set (in {out.label})")
+    vars_ = {**out.vars, SOURCE_DIR_VAR: source_dir_text(source)}
     system = {layer.where for layer in layers if layer.system}
     for key in list(values):
         winner = out.provenance[key][-1][0]
         if winner not in system:  # system presets are taken as they are
-            values[key] = substitute(values[key], out.vars, f"{winner}: {key} (in {out.label})", nozzle)
+            values[key] = substitute(values[key], vars_, f"{winner}: {key} (in {out.label})", nozzle)
         try:
             values[key] = codec.canonical_value(source.schema.option(key), values[key])
         except codec.CodecError as e:
             raise ResolveError(f"{winner}: {e} (in {out.label})") from None
     if notes is not None:
-        out.notes = substitute(notes, out.vars, f"{out.source_file}: notes (in {out.label})", nozzle, TEXT)
+        out.notes = substitute(notes, vars_, f"{out.source_file}: notes (in {out.label})", nozzle, TEXT)
     else:  # what the base has, if anything
         out.notes = values.get(NOTES_KEY[kind], "")
     values["inherits"] = out.base or ""

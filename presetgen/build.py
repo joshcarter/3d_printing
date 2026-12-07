@@ -19,6 +19,12 @@ target's entries alone. Rules:
   report and stop managing them;
 - never touch anything else.
 
+A generated file that names this checkout's location (a value used `${source_dir}`, e.g.
+a bed model path) is machine-local: right for this machine only, so it is meant to be
+git-ignored, and its hash goes into `source/manifest.local.json` (git-ignored too), not
+the committed manifest. Each machine builds its own copy; the committed manifest never
+depends on where the checkout lives.
+
 Rewriting an Orca machine file keeps its print-host settings (orca.kept_from_disk);
 the manifest records the hash of what was actually written.
 """
@@ -34,10 +40,11 @@ from pathlib import Path
 from presetgen import orca, prusaslicer
 from presetgen.orca import OrcaOutput
 from presetgen.presetfile import KeyDiff
-from presetgen.resolve import Output
+from presetgen.resolve import Output, source_dir_text
 from presetgen.source import SOURCE_DIR, Source
 
 MANIFEST = f"{SOURCE_DIR}/manifest.json"
+LOCAL_MANIFEST = f"{SOURCE_DIR}/manifest.local.json"  # hashes of the machine-local files; not committed
 TARGETS = ("prusaslicer", "orca")
 
 
@@ -49,6 +56,13 @@ class Generated:
     rel: str  # path relative to the project root (also the layout under --out)
     text: str
     output: Output | OrcaOutput
+    local: bool = False  # names this checkout's location: for this machine only (see the module docstring)
+
+
+def is_local(source: Source, text: str) -> bool:
+    """Whether a generated file contains what `${source_dir}` stands for on this machine."""
+    path = source_dir_text(source)
+    return path in text or json.dumps(path)[1:-1] in text
 
 
 def generate(source: Source, outputs: list[Output], targets: tuple[str, ...] = TARGETS) -> list[Generated]:
@@ -60,6 +74,8 @@ def generate(source: Source, outputs: list[Output], targets: tuple[str, ...] = T
     if "orca" in targets:
         gen += [Generated("orca", orca.target_path(source, out).relative_to(source.root).as_posix(),
                           orca.render(out), out) for out in orca.resolve_orca(source, outputs)]
+    for g in gen:
+        g.local = is_local(source, g.text)
     return gen
 
 
@@ -92,15 +108,23 @@ def manifest_meta(source: Source) -> dict:
     }
 
 
-def _manifest_data(root: Path) -> dict:
-    path = root / MANIFEST
+def _manifest_data(root: Path, name: str = MANIFEST) -> dict:
+    path = root / name
     return json.loads(path.read_text()) if path.exists() else {}
 
 
+def local_files(root: Path) -> dict[str, dict[str, str]]:
+    """{target: {relative path: sha256}} of the machine-local files written by this machine's last build."""
+    files = _manifest_data(root, LOCAL_MANIFEST).get("files", {})
+    return {t: dict(files.get(t, {})) for t in TARGETS}
+
+
 def load_manifest(root: Path) -> dict[str, dict[str, str]]:
-    """{target: {relative path: sha256}} from the last build (empty when there is none)."""
+    """{target: {relative path: sha256}} from the last build (empty when there is none):
+    the committed manifest plus this machine's local one."""
     files = _manifest_data(root).get("files", {})
-    return {t: files.get(t, {}) for t in TARGETS}
+    local = local_files(root)
+    return {t: {**files.get(t, {}), **local[t]} for t in TARGETS}
 
 
 def recorded_bundles(root: Path) -> dict[str, dict[str, str]]:
@@ -149,12 +173,22 @@ def prusa_update_notice(source: Source) -> str | None:
 
 
 def save_manifest(source: Source, files: dict[str, dict[str, str]],
-                  bundles: dict[str, dict[str, str]] | None = None) -> None:
-    """Write the manifest; `bundles` per target as in recorded_bundles (default: keep the recorded ones)."""
+                  bundles: dict[str, dict[str, str]] | None = None,
+                  local: dict[str, set[str]] | None = None) -> None:
+    """Write the manifest; `bundles` per target as in recorded_bundles (default: keep the recorded ones).
+    The paths in `local` (per target; default: those already in the local manifest) go to the
+    local manifest, which is removed when it would be empty."""
     bundles = bundles if bundles is not None else recorded_bundles(source.root)
+    local = local if local is not None else {t: set(f) for t, f in local_files(source.root).items()}
     data = {**manifest_meta(source), "vendor_bundles": {t: dict(sorted(bundles[t].items())) for t in TARGETS},
-            "files": {t: dict(sorted(files[t].items())) for t in TARGETS}}
+            "files": {t: {rel: h for rel, h in sorted(files[t].items()) if rel not in local[t]} for t in TARGETS}}
     (source.root / MANIFEST).write_text(json.dumps(data, indent=1) + "\n")
+    mine = {t: {rel: h for rel, h in sorted(files[t].items()) if rel in local[t]} for t in TARGETS}
+    path = source.root / LOCAL_MANIFEST
+    if any(mine.values()):
+        path.write_text(json.dumps({"files": mine}, indent=1) + "\n")
+    elif path.exists():
+        path.unlink()
 
 
 @dataclass
@@ -185,12 +219,14 @@ def build_targets(source: Source, generated: list[Generated], force: bool = Fals
     """Write the given targets into the slicer dirs under the manifest rules; update the manifest."""
     manifest = load_manifest(source.root)
     bundles = recorded_bundles(source.root)
+    local = {t: set(f) for t, f in local_files(source.root).items()}
     result = BuildResult()
     for target in targets:
-        manifest[target] = _build_target(source, [g for g in generated if g.target == target], manifest[target],
-                                         force, result)
+        mine = [g for g in generated if g.target == target]
+        manifest[target] = _build_target(source, mine, manifest[target], force, result)
         bundles[target] = base_bundles(source, generated, target)
-    save_manifest(source, manifest, bundles)
+        local[target] = {g.rel for g in mine if g.local}
+    save_manifest(source, manifest, bundles, local)
     return result
 
 

@@ -94,9 +94,7 @@
    "prusaslicer_settings/printer/Prusa MK3S 0.25mm.ini": "f672b64660d6dc3eae95b1e63bb648daf1dd504e0d78645dfc8e213e934eb71d",
    "prusaslicer_settings/printer/Prusa MK3S 0.6mm.ini": "97a99920ddfab76bd7cd0877ff17898d26c13f9e60b7f714159ee0e04d473eb9",
    "prusaslicer_settings/printer/Prusa MK3S 0.8mm.ini": "a7698f11a5cd97f83074f1dc48d1c9b3962bd95888805bbf3c69d6b93f316d18",
-   "prusaslicer_settings/printer/Prusa MK3S.ini": "1682a5537b294c8a0fe3ce598a67c2375a9ff92211ee0599cd96f975b793d8a5",
-   "prusaslicer_settings/printer/Voron 0.4mm.ini": "a6a67590a17b025ac237c905b8db30d35744411367533972d131fa14418fc653",
-   "prusaslicer_settings/printer/Voron 0.6mm.ini": "8ac0ab10b47b9464bfa0a6bed19d2d8415c98b1f533fa2f1f53c970ea6e26730"
+   "prusaslicer_settings/printer/Prusa MK3S.ini": "1682a5537b294c8a0fe3ce598a67c2375a9ff92211ee0599cd96f975b793d8a5"
   },
   "orca": {
    "orcaslicer_presets/user/default/filament/ABS @Voron 0.6mm.json": "e8751f21b3ae04ca340fe78e7dfd03afff3bdeec43d9eb9931573970df4af7e6",
@@ -124,8 +122,6 @@
    "orcaslicer_presets/user/default/filament/PLA Pro @Voron 0.6mm.json": "a2c748542417195f8418f6d8ea4b07032abc324e708d1788751fca1d31262811",
    "orcaslicer_presets/user/default/filament/PLA Pro @Voron.json": "55887211a33fdd669bb1d65a4adbd89ad6a2c622dc6f2205855f3032bbc5ee71",
    "orcaslicer_presets/user/default/filament/PP+GF30 @Voron.json": "b8725a77d98becc93308f36210a1da483ff8a1f57eb1cbee3067cafa6f53c95d",
-   "orcaslicer_presets/user/default/machine/Voron 0.4mm.json": "46ccd0cfaca963616057a26034ab4ce16d194324d60f65ec9404af2e7fc742d9",
-   "orcaslicer_presets/user/default/machine/Voron 350 - 0.6mm.json": "ea3642a1d678c321d5f4ce0708b1dd54c63963e08adaa2ea8f078a3fceebf1da",
    "orcaslicer_presets/user/default/process/Normal @Voron 0.4mm.json": "86e6c83124017347e1488325077a0d85f854ecbc8f78e8e65db5aacc429042db"
   }
  }

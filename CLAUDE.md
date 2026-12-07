@@ -10,6 +10,10 @@
   layer a value comes from.
 - `build` refuses to overwrite a preset a slicer has changed since the last build;
   it reports the changed keys so they can be copied into the YAML first.
+- The Voron printer presets (and the Voron machine presets for Orca) are machine-local:
+  they hold the absolute path of the bed model in `source/bed/`, are git-ignored, and
+  are written by `uv run presetgen build` on each machine (README, "Machine-local
+  presets"). Run `build` after pulling a change to `source/printers/voron.yaml`.
 - PrusaSlicer values are the truth; Orca presets are derived from them (Voron only).
 - Keep the source minimal: it states what is meant to differ and nothing else. Read
   "What goes where" in `README.md` before adding or changing a filament (material

@@ -13,3 +13,11 @@ prusaslicer3_settings/*.lock
 .venv
 __pycache__
 .pytest_cache
+
+# Machine-local presets: they hold this checkout's absolute path (the Voron bed model),
+# so each machine writes its own with `uv run presetgen build`.
+source/manifest.local.json
+prusaslicer_settings/printer/Voron 0.4mm.ini
+prusaslicer_settings/printer/Voron 0.6mm.ini
+orcaslicer_presets/user/default/machine/Voron 0.4mm.json
+orcaslicer_presets/user/default/machine/Voron 350 - 0.6mm.json

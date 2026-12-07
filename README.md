@@ -28,7 +28,9 @@ source/
   filaments/*.yaml        filament families, grouped by material (pla, petg, abs_asa, nylon, flexible, other)
   prints/*.yaml           print families (everyday, functional)
   defaults.yaml           optional; layers under every preset of a kind on every printer (none yet)
+  bed/                    the Voron bed model and texture, named by the Voron printer presets
   manifest.json           written by `build`: what it generated last time (do not edit)
+  manifest.local.json     the same for this machine's own presets (not committed; see "Machine-local presets")
   decisions-to-review.md  choices made when the source was cleaned up, for the owner to check
 ```
 
@@ -240,6 +242,32 @@ PA6-CF:
 - Use a plain value when it is the same for every nozzle. List only nozzles that are
   in use. Per-nozzle vars work in filament presets only, and Orca gets the plain value
   of the variant's nozzle (a per-nozzle var in a Voron `all` variant is an error).
+
+### Machine-local presets
+
+PrusaSlicer stores a custom bed model and texture as absolute paths, and the checkout
+lives in a different place on each machine. The built-in var `${source_dir}` is the
+absolute path of this checkout's `source/` directory:
+
+```yaml
+bed_custom_model: ${source_dir}/bed/Voron_350_Build_Plate.stl
+```
+
+A generated file that contains that path is right for one machine only, so presetgen
+treats it as machine-local:
+
+- it is not committed (list it in `.gitignore`; a test fails if git tracks one);
+- its hash goes into `source/manifest.local.json`, also not committed, so the
+  committed manifest is the same on every machine.
+
+Today these are the two Voron printer presets and the two Voron machine presets for
+Orca. **After cloning, or after pulling a change to `source/printers/voron.yaml`, run
+`uv run presetgen build` on that machine**; everything else arrives through git.
+
+Change these presets in the YAML, not in PrusaSlicer. When PrusaSlicer saves a printer
+preset it copies the bed files into its own `printer/` folder and rewrites both paths
+to point there; `build` reports that as drift and `build --force` undoes it (delete
+the two stray copies in `prusaslicer_settings/printer/`).
 
 ### OrcaSlicer output
 

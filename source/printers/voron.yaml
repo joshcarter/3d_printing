@@ -111,9 +111,12 @@ printer:
     PRINTER_MODEL_VORON
   values:
     autoemit_temperature_commands: false
-    # NOTE: bed model and texture are macOS paths.
-    bed_custom_model: /Users/josh/Library/Application Support/PrusaSlicer/printer/Voron_350_Build_Plate.stl
-    bed_custom_texture: /Users/josh/Library/Application Support/PrusaSlicer/printer/350_ldo_texture.svg
+    # The bed model and texture are in source/bed/. PrusaSlicer wants absolute paths, and
+    # ${source_dir} is this checkout's source/ directory, so the Voron printer presets are
+    # written for the machine `build` runs on and are not committed (README, "Machine-local
+    # presets"). Run `uv run presetgen build` on each machine.
+    bed_custom_model: ${source_dir}/bed/Voron_350_Build_Plate.stl
+    bed_custom_texture: ${source_dir}/bed/350_ldo_texture.svg
     bed_shape:
       - '0x0'
       - 350x0
