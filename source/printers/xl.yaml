@@ -42,3 +42,26 @@ filament:
 print:
   values:
     output_filename_format: '{input_filename_base}_{nozzle_diameter[0]}n_{printing_filament_types}_XLIS.gcode'
+
+# OrcaSlicer output (calibration prints only). There are no XL printer presets to map
+# from, so the machines are Orca's Prusa XL 5T system printers under the short names.
+# A filament for any nozzle with per-nozzle vars becomes one Orca filament per machine
+# ("PLA @XL 0.4mm"); one with its own HF0.6 preset keeps it ("PLA @XL HF0.6mm").
+orca:
+  machine:
+    variants:
+      '0.4':
+        name: XL 0.4mm
+        inherits: Prusa XL 5T 0.4 nozzle
+      HF0.6:
+        name: XL HF0.6mm
+        inherits: Prusa XL 5T 0.6 nozzle
+  filament:
+    values:
+      # Orca sets pressure advance itself (M900 K, which the XL firmware takes as M572 S);
+      # the heatbreak temperature stays in the filament start gcode.
+      filament_start_gcode: M142 S${heatbreak_temp} ; heatbreak target temperature
+  # Orca's own Prusa process, for calibration prints.
+  process:
+    name: Calibration @XL 0.4mm
+    inherits: 0.20mm Speed @Prusa XL 5T 0.4

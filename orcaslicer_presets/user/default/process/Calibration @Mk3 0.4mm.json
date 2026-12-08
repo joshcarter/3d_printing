@@ -1,0 +1,11 @@
+{
+	"compatible_printers": [
+		"Mk3 0.4mm",
+		"Mk3 0.6mm"
+	],
+	"from": "User",
+	"inherits": "0.20mm Speed @MK3S 0.4",
+	"name": "Calibration @Mk3 0.4mm",
+	"notes": "[presetgen] source/printers/mk3.yaml: orca process. Edit the source, not this preset.\n",
+	"version": "2.4.2.0"
+}

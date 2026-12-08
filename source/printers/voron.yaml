@@ -229,7 +229,7 @@ orca:
         name: Voron 0.4mm
         inherits: Voron 2.4 350 0.4 nozzle
       '0.6':
-        name: Voron 350 - 0.6mm
+        name: Voron 0.6mm
         inherits: Voron 2.4 350 0.6 nozzle
         values:
           # NOTE: the 0.4mm nozzle is a Diamondback too but is left at the parent's 'undefine'.
@@ -251,7 +251,6 @@ orca:
       bridge_speed: 45
       brim_type: outer_only
       brim_width: 0
-      compatible_printers: []
       default_acceleration: 2500
       detect_thin_wall: true
       enable_prime_tower: false

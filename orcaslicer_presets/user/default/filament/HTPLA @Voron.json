@@ -10,7 +10,7 @@
 	],
 	"compatible_printers": [
 		"Voron 0.4mm",
-		"Voron 350 - 0.6mm"
+		"Voron 0.6mm"
 	],
 	"cool_plate_temp": [
 		"60"

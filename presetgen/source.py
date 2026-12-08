@@ -294,7 +294,8 @@ ORCA_GENERATED = {
     "filament": {"inherits": "Orca filaments are root presets",
                  "compatible_printers": "it lists the printer's Orca machines", "filament_notes": "set `notes:`"},
     "machine": {"inherits": "set `inherits:`", "printer_notes": "set the printer preset's `notes:`"},
-    "process": {"inherits": "set `inherits:`", "notes": "it holds the generated header"},
+    "process": {"inherits": "set `inherits:`", "notes": "it holds the generated header",
+                "compatible_printers": "it lists the printer's Orca machines"},
 }
 
 

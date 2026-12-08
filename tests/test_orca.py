@@ -153,7 +153,9 @@ def test_generated_keys_have_the_shape_orca_system_profiles_use():
     if not system.exists():
         pytest.skip("no Orca system profiles")
     shapes: dict[str, Counter] = {}
-    for path in system.glob("*/*/**/*.json"):
+    # Voron's profiles only: Prusa's hand-written ones give the same key as a string in
+    # some files and a list in others (Orca loads both), so they show no shape.
+    for path in system.glob("Voron/*/**/*.json"):
         data = json.loads(path.read_text())
         kind = path.relative_to(system).parts[1]
         if not isinstance(data, dict) or kind not in ("filament", "machine", "process"):
@@ -269,6 +271,7 @@ def test_orca_layers_resolve_in_values_order_and_beat_mapped_values(project):
     process = outs[("process", "Normal @P")].values
     assert process["outer_wall_speed"] == "100" and process["gcode_label_objects"] == "0"
     assert process["inherits"] == "Sys Process"
+    assert process["compatible_printers"] == ["P 0.4", "P 350 - 0.6"]  # the printer's machines
 
 
 def test_explain_shows_mapped_and_native_provenance(project, capsys):
@@ -320,16 +323,76 @@ def test_per_nozzle_vars_reach_orca_as_the_slot_value(project, capsys):
     assert "${pressure_advance} = {0.4: 0.05, 0.6: 0.025}" in capsys.readouterr().out
 
 
-def test_per_nozzle_var_in_an_orca_slot_without_nozzle_is_an_error(project):
+def test_per_nozzle_vars_in_a_slot_without_nozzle_split_the_orca_filament_per_machine(project, capsys):
     make_project(project, {**ORCA_OVERRIDES, "source/filaments/a.yaml":
                            PER_NOZZLE_FILAMENT.replace('{"0.4": {}, "0.6": {}}', "{all: {}}")})
     source = load_source(project)
-    outputs = resolve_all(source)  # PrusaSlicer gets a conditional
+    outputs = resolve_all(source)  # PrusaSlicer gets one preset with a conditional
     assert "{if nozzle_diameter[filament_extruder_id]==0.4}1500" in \
         next(o for o in outputs if o.name == "Nz @P").values["start_filament_gcode"]
-    with pytest.raises(ResolveError, match=r"Nz / p / all .*Orca filament 'Nz @P'.*var \$\{pa\} = \{0\.4: 1500, 0\.6: 2500\} "
-                                           r"is per nozzle, but this output's variant has no nozzle"):
-        resolve_orca(source, outputs)
+    outs = {(o.kind, o.name): o for o in resolve_orca(source, outputs)}
+    # Orca gets one per machine, named with the machine's slot suffix ("" for 0.4 here).
+    n4, n6 = outs[("filament", "Nz @P")], outs[("filament", "Nz @P 0.6mm")]
+    assert n4.values["pressure_advance"] == ["0.05"] and n4.values["filament_start_gcode"] == ["ACCEL=1500"]
+    assert n6.values["pressure_advance"] == ["0.025"] and n6.values["filament_start_gcode"] == ["ACCEL=2500"]
+    assert n4.values["compatible_printers"] == ["P 0.4"] and n6.values["compatible_printers"] == ["P 350 - 0.6"]
+    assert n6.origins["pressure_advance"].endswith("Nz, its 0.6 entry)")
+    assert cli.main(["--root", str(project), "audit", "--family", "Nz"]) == 0  # replays the split outputs
+
+
+def test_a_family_output_for_the_machines_slot_beats_the_split(project):
+    make_project(project, {**ORCA_OVERRIDES, "source/filaments/a.yaml":
+                           PER_NOZZLE_FILAMENT.replace('{"0.4": {}, "0.6": {}}',
+                                                       '{all: {name: Nz Any}, "0.6": {values: {temperature: 240}}}')})
+    outs = orca_outputs(project)
+    names = {name for kind, name in outs if kind == "filament"}
+    assert {"Nz Any", "Nz @P 0.6mm"} <= names and "Nz Any 0.6mm" not in names  # the 0.6 output stands
+    assert outs[("filament", "Nz @P 0.6mm")].values["nozzle_temperature"] == ["240"]
+    assert outs[("filament", "Nz Any")].values["compatible_printers"] == ["P 0.4"]
+
+
+def test_an_output_whose_nozzle_has_no_orca_machine_has_no_orca_filament(project):
+    printer = ORCA_PRINTER.replace(
+        '              "0.6": {name: P 350 - 0.6, inherits: Sys 0.6, values: {nozzle_type: hardened_steel}}\n', "")
+    make_project(project, {**ORCA_OVERRIDES, "source/printers/p.yaml": printer})
+    outs = orca_outputs(project)
+    assert ("filament", "Child @P") in outs and ("filament", "Child @P 0.6mm") not in outs
+    assert outs[("filament", "Derived Custom")].values["compatible_printers"] == ["P 0.4"]
+
+
+NATIVE_PRINTER = """\
+    id: q
+    label: Q
+    variants:
+      "0.4": {nozzle: 0.4, suffix: " 0.4mm", condition: Q}
+    orca:
+      machine:
+        values: {retract_lift_below: 7}
+        variants:
+          "0.4": {name: Q 0.4mm, inherits: Sys Q, values: {nozzle_type: hardened_steel}}
+      process: {name: Normal @Q, inherits: Sys Process}
+    """
+
+
+def test_a_printer_without_printer_presets_gets_native_orca_machines(project):
+    make_project(project, {**ORCA_OVERRIDES, "source/printers/q.yaml": NATIVE_PRINTER})
+    outs = orca_outputs(project)
+    q = outs[("machine", "Q 0.4mm")]
+    assert q.ps is None and q.values == {"retract_lift_below": ["7"], "nozzle_type": ["hardened_steel"],
+                                         "inherits": "Sys Q"}
+    assert outs[("process", "Normal @Q")].values["compatible_printers"] == ["Q 0.4mm"]
+    assert cli.main(["--root", str(project), "audit", "--kind", "printer"]) == 0
+
+
+def test_a_printer_with_printer_presets_needs_one_per_orca_machine(project):
+    printer = ORCA_PRINTER.replace('"0.4": {name: P 0.4, inherits: Sys 0.4}',
+                                   '"0.4": {name: P 0.4, inherits: Sys 0.4}\n              all: {name: P any, inherits: Sys}')
+    printer = printer.replace("          all:\n            suffix: \"\"\n",
+                              "          all:\n            nozzle: 0.5\n            suffix: \"\"\n")
+    make_project(project, {**ORCA_OVERRIDES, "source/printers/p.yaml": printer})
+    source = load_source(project)
+    with pytest.raises(ResolveError, match="orca.machine.variants.all: there is no PrusaSlicer printer preset"):
+        resolve_orca(source, resolve_all(source))
 
 
 # --- build and diff ---------------------------------------------------------------------------------
@@ -477,9 +540,15 @@ def test_real_source_orca_outputs_pass_the_static_checks():
     generated = build.generate(source, resolve_all(source), ("orca",))
     assert orca_checks(source, generated) == []
     names = {Path(g.rel).name for g in generated}
-    assert len(generated) == 28 and {"Voron 0.4mm.json", "Voron 350 - 0.6mm.json", "Normal @Voron 0.4mm.json"} <= names
+    assert len(generated) == 82
+    assert {"Voron 0.4mm.json", "Voron 0.6mm.json", "Normal @Voron 0.4mm.json",
+            "XL 0.4mm.json", "XL HF0.6mm.json", "Calibration @XL 0.4mm.json", "PLA @XL 0.4mm.json", "PLA @XL HF0.6mm.json",
+            "Mk3 0.4mm.json", "Mk3 0.6mm.json", "Calibration @Mk3 0.4mm.json", "PLA @Mk3 0.4mm.json",
+            "PLA @Mk3 0.6mm.json", "TPU @Mk3.json"} <= names
     for g in generated:
         assert "SET_PRESSURE_ADVANCE" not in g.text
+        if g.output.kind == "filament":  # Orca sets pressure advance itself
+            assert "M572" not in g.text and "M900" not in g.text, g.rel
 
 
 # --- the harvester ---------------------------------------------------------------------------

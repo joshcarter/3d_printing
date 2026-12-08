@@ -1,0 +1,225 @@
+{
+	"chamber_minimal_temperature": [
+		"0"
+	],
+	"chamber_temperature": [
+		"0"
+	],
+	"close_fan_the_first_x_layers": [
+		"4"
+	],
+	"compatible_printers": [
+		"XL 0.4mm"
+	],
+	"cool_plate_temp": [
+		"50"
+	],
+	"cool_plate_temp_initial_layer": [
+		"50"
+	],
+	"default_filament_colour": [
+		"#303030"
+	],
+	"enable_overhang_bridge_fan": [
+		"0"
+	],
+	"enable_pressure_advance": [
+		"1"
+	],
+	"eng_plate_temp": [
+		"50"
+	],
+	"eng_plate_temp_initial_layer": [
+		"50"
+	],
+	"fan_cooling_layer_time": [
+		"20"
+	],
+	"fan_max_speed": [
+		"0"
+	],
+	"fan_min_speed": [
+		"0"
+	],
+	"filament_cooling_final_speed": [
+		"2.5"
+	],
+	"filament_cooling_initial_speed": [
+		"5"
+	],
+	"filament_cooling_moves": [
+		"3"
+	],
+	"filament_cost": [
+		"90"
+	],
+	"filament_density": [
+		"1.17"
+	],
+	"filament_deretraction_speed": [
+		"nil"
+	],
+	"filament_diameter": [
+		"1.75"
+	],
+	"filament_end_gcode": [
+		"; Filament-specific end gcode"
+	],
+	"filament_flow_ratio": [
+		"1"
+	],
+	"filament_loading_speed": [
+		"10"
+	],
+	"filament_loading_speed_start": [
+		"50"
+	],
+	"filament_max_volumetric_speed": [
+		"6"
+	],
+	"filament_minimal_purge_on_wipe_tower": [
+		"35"
+	],
+	"filament_multitool_ramming": [
+		"1"
+	],
+	"filament_multitool_ramming_flow": [
+		"40"
+	],
+	"filament_multitool_ramming_volume": [
+		"5"
+	],
+	"filament_notes": [
+		"[presetgen] source/filaments/nylon.yaml: PA6-CF / xl / all. Edit the source, not this preset.\nCalibration: none recorded; values are unverified.\nBase: Prusament PA11 Carbon Fiber @XL.\n\nPolymaker Fiberon PA6-CF20; also used for PA6-GF25 (same vendor settings).\nABRASIVE: on the XL use an ObXidian tool head only.\nPrint straight from a heated dryer; popping or crackling at the nozzle means it is wet.\nVendor: nozzle 280-300C, bed 40-50C (no higher), fan off."
+	],
+	"filament_ramming_parameters": [
+		"250 100 42.4194 42.4194 42.4194 42.4194 42.4194| 0.05 42.4387 0.45 42.4387 0.95 42.4387 1.45 42.4387 1.95 42.4387 2.45 42.4387 2.95 42.4387 3.45 42.4387 3.95 42.4387 4.45 42.4387 4.95 42.4387"
+	],
+	"filament_retract_before_wipe": [
+		"nil"
+	],
+	"filament_retract_lift_above": [
+		"nil"
+	],
+	"filament_retract_lift_below": [
+		"nil"
+	],
+	"filament_retract_restart_extra": [
+		"nil"
+	],
+	"filament_retract_when_changing_layer": [
+		"nil"
+	],
+	"filament_retraction_length": [
+		"0.8"
+	],
+	"filament_retraction_minimum_travel": [
+		"nil"
+	],
+	"filament_retraction_speed": [
+		"nil"
+	],
+	"filament_shrink": [
+		"100%"
+	],
+	"filament_shrinkage_compensation_z": [
+		"100%"
+	],
+	"filament_soluble": [
+		"0"
+	],
+	"filament_stamping_distance": [
+		"45"
+	],
+	"filament_stamping_loading_speed": [
+		"26.5"
+	],
+	"filament_start_gcode": [
+		"M142 S45 ; heatbreak target temperature"
+	],
+	"filament_toolchange_delay": [
+		"0"
+	],
+	"filament_type": [
+		"PA"
+	],
+	"filament_unloading_speed": [
+		"60"
+	],
+	"filament_unloading_speed_start": [
+		"60"
+	],
+	"filament_vendor": [
+		"Polymaker"
+	],
+	"filament_wipe": [
+		"nil"
+	],
+	"filament_z_hop": [
+		"nil"
+	],
+	"from": "User",
+	"full_fan_speed_layer": [
+		"0"
+	],
+	"hot_plate_temp": [
+		"50"
+	],
+	"hot_plate_temp_initial_layer": [
+		"50"
+	],
+	"inherits": "",
+	"name": "PA6-CF @XL 0.4mm",
+	"nozzle_temperature": [
+		"290"
+	],
+	"nozzle_temperature_initial_layer": [
+		"290"
+	],
+	"nozzle_temperature_range_high": [
+		"300"
+	],
+	"nozzle_temperature_range_low": [
+		"280"
+	],
+	"overhang_fan_speed": [
+		"0"
+	],
+	"overhang_fan_threshold": [
+		"95%"
+	],
+	"pressure_advance": [
+		"0.05"
+	],
+	"reduce_fan_stop_start_freq": [
+		"0"
+	],
+	"slow_down_for_layer_cooling": [
+		"1"
+	],
+	"slow_down_layer_time": [
+		"15"
+	],
+	"slow_down_min_speed": [
+		"15"
+	],
+	"supertack_plate_temp": [
+		"50"
+	],
+	"supertack_plate_temp_initial_layer": [
+		"50"
+	],
+	"textured_cool_plate_temp": [
+		"50"
+	],
+	"textured_cool_plate_temp_initial_layer": [
+		"50"
+	],
+	"textured_plate_temp": [
+		"50"
+	],
+	"textured_plate_temp_initial_layer": [
+		"50"
+	],
+	"version": "2.4.2.0"
+}

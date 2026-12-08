@@ -4,7 +4,7 @@
 - The source of truth for Voron, XL and Mk3 presets is the YAML under `source/`
   (`printers/`, `filaments/`, `prints/`). See `README.md` for the format.
 - Do not hand-edit the generated files: `prusaslicer_settings/{filament,print,printer}/*.ini`
-  for those printers, and the Voron presets under `orcaslicer_presets/user/default/`.
+  for those printers, and their presets under `orcaslicer_presets/user/default/`.
   Edit the YAML, then `uv run presetgen diff` (what would change) and
   `uv run presetgen build`. `uv run presetgen explain NAME [KEY]` shows which
   layer a value comes from.
@@ -14,7 +14,9 @@
   they hold the absolute path of the bed model in `source/bed/`, are git-ignored, and
   are written by `uv run presetgen build` on each machine (README, "Machine-local
   presets"). Run `build` after pulling a change to `source/printers/voron.yaml`.
-- PrusaSlicer values are the truth; Orca presets are derived from them (Voron only).
+- PrusaSlicer values are the truth; Orca presets are derived from them (all three printers).
+- Printer presets are named `<label> <nozzle>`: `Voron 0.4mm`, `Mk3 0.6mm`, `XL HF0.6mm`
+  (in PrusaSlicer the XL uses Prusa's own presets; the name is used in Orca).
 - Keep the source minimal: it states what is meant to differ and nothing else. Read
   "What goes where" in `README.md` before adding or changing a filament (material
   facts at family level, the Voron block complete, XL/Mk3 blocks only deliberate
@@ -25,7 +27,7 @@
 - XL and Mk3 presets derive from Prusa's system presets (`base:`), resolved from
   `prusaslicer_settings/vendor/PrusaResearch.ini` at build time.
 - Unmanaged (left alone by presetgen): Taz, Sidekick and Elegoo presets, physical
-  printers, and the XL presets in Orca.
+  printers, and the old hand-made XL presets in Orca (`PLA @XL5T`, `base/`).
 
 ## Printer
 - Voron 2.4 350mm, Klipper firmware, BTT Octopus V1
@@ -85,13 +87,15 @@
 - OrcaSlicer is used for calibration tests; PrusaSlicer lacks them. Presets are
   in `orcaslicer_presets/` (on the Mac the Orca data folder is a symlink to it; on Linux
   only `user/default` is linked, see README "Pointing Orca at the repo").
-- Every Voron filament in `source/` gets a matching Orca preset from presetgen, so
-  there is no separate Orca profile to create or keep in sync.
+- Every Voron, XL and Mk3 filament in `source/` gets a matching Orca preset from
+  presetgen, so there is no separate Orca profile to create or keep in sync. An
+  any-nozzle filament with per-nozzle pressure advance becomes one per nozzle in Orca
+  (`PLA @XL 0.4mm`); its calibrated value goes in that nozzle's entry of the var.
 - Order: temp tower, flow ratio, pressure advance, max flowrate, retraction.
 - Getting results back: save the preset in Orca, run
   `uv run presetgen diff --target orca` (it names the YAML key or var each changed
   Orca setting comes from), put the numbers in the YAML, record them under the
   variant's `calibration:` (`temp`, `flow`, `pa`, `max_flow`, `retraction`, each a
   date), then `uv run presetgen build`.
-- Pressure advance is the var `pressure_advance` on a Voron filament; presetgen
-  renders it as Klipper gcode for PrusaSlicer and as Orca's native pressure advance.
+- Pressure advance is the var `pressure_advance` on every filament; presetgen renders it
+  as printer gcode for PrusaSlicer and as Orca's native pressure advance.

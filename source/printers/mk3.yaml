@@ -75,7 +75,8 @@ print:
         top_solid_min_thickness: 1
         bottom_solid_min_thickness: 1
 
-# The Mk3 printer presets.
+# The Mk3 printer presets. The start gcode names the model ("MK3S") instead of
+# [printer_model], which is "Prusa MK3S" in Orca and would fail the firmware's check.
 printer:
   base: Original Prusa i3 MK3S
   values:
@@ -114,13 +115,13 @@ printer:
     retract_layer_change: false
   variants:
     '0.25':
-      name: Prusa MK3S 0.25mm
+      name: Mk3 0.25mm
       values:
         max_layer_height: 0.15
         min_layer_height: 0.05
         nozzle_diameter: 0.25
         start_gcode: |-
-          M862.3 P "[printer_model]" ; printer model check
+          M862.3 P "MK3S" ; printer model check
           M862.1 P[nozzle_diameter] ; nozzle diameter check
           M115 U3.13.0 ; tell printer latest fw version
           G90 ; use absolute coordinates
@@ -137,11 +138,11 @@ printer:
           G92 E0.0
           M221 S100 ; set extrusion rate
     '0.4':
-      name: Prusa MK3S
+      name: Mk3 0.4mm
       values:
         start_gcode: |
           ; Start Gcode for Prusa Mk3s - Josh Carter
-          M862.3 P "[printer_model]" ; printer model check
+          M862.3 P "MK3S" ; printer model check
           M862.1 P[nozzle_diameter] ; nozzle diameter check
           M115 U3.13.0 ; tell printer latest fw version
           G90 ; use absolute coordinates
@@ -160,14 +161,14 @@ printer:
           G92 E0.0
           M221 S100 ; set extrusion rate
     '0.6':
-      name: Prusa MK3S 0.6mm
+      name: Mk3 0.6mm
       values:
         max_layer_height: 0.3
         min_layer_height: 0.125
         nozzle_diameter: 0.6
         start_gcode: |
           ; Start Gcode for Prusa Mk3s - Josh Carter
-          M862.3 P "[printer_model]" ; printer model check
+          M862.3 P "MK3S" ; printer model check
           M862.1 P[nozzle_diameter] ; nozzle diameter check
           M115 U3.13.0 ; tell printer latest fw version
           G90 ; use absolute coordinates
@@ -186,7 +187,7 @@ printer:
           G92 E0.0
           M221 S100 ; set extrusion rate
     '0.8':
-      name: Prusa MK3S 0.8mm
+      name: Mk3 0.8mm
       values:
         max_layer_height: 0.3
         min_layer_height: 0.125
@@ -194,7 +195,7 @@ printer:
         retract_length: 1
         retract_lift: 1
         start_gcode: |-
-          M862.3 P "[printer_model]" ; printer model check
+          M862.3 P "MK3S" ; printer model check
           M862.1 P[nozzle_diameter] ; nozzle diameter check
           M115 U3.13.0 ; tell printer latest fw version
           G90 ; use absolute coordinates
@@ -210,3 +211,24 @@ printer:
           G1 X200.0 E30.0 F500.0 ; intro line
           G92 E0.0
           M221 S100 ; set extrusion rate
+
+# OrcaSlicer output (calibration prints only), as for the Voron: Orca filaments come
+# from the Mk3 filaments above. A filament for any nozzle with per-nozzle vars becomes
+# one Orca filament per machine ("PLA @Mk3 0.4mm"). Values are native Orca keys.
+orca:
+  machine:
+    variants:
+      '0.4':
+        name: Mk3 0.4mm
+        inherits: Prusa MK3S 0.4 nozzle
+      '0.6':
+        name: Mk3 0.6mm
+        inherits: Prusa MK3S 0.6 nozzle
+  filament:
+    values:
+      # Orca sets pressure advance itself (M900 K, from the pressure_advance var).
+      filament_start_gcode: ''
+  # Orca's own Prusa process, for calibration prints.
+  process:
+    name: Calibration @Mk3 0.4mm
+    inherits: 0.20mm Speed @MK3S 0.4

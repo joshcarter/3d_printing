@@ -223,7 +223,7 @@ class Model:
         p = self.source.printers[oo.printer]
         ps = None if oo.ps is None else new_ps.get(self.ps_index[id(oo.ps)], oo.ps)
         if oo.kind == "filament":
-            return resolve_filament(self.source, p, ps)
+            return resolve_filament(self.source, p, ps, oo.machine_variant)
         if oo.kind == "machine":
             return resolve_machine(self.source, p, oo.variant, {("printer", p.id, oo.variant): ps})
         return resolve_process(self.source, p)
@@ -518,7 +518,8 @@ def run_audit(source: Source, names: list[str] = (), families: list[str] = (), k
         for oo in model.orca:
             if oo.name in by_name:
                 selected.add(_group_of_output(source, oo.ps) if oo.ps else
-                             Group(oo.source_file, "orca.process", "print", False))
+                             Group(oo.source_file, f"orca.{oo.kind}", "printer" if oo.kind == "machine" else "print",
+                                   False))
     if kinds:
         selected = {g for g in selected if g.kind in kinds}
 

@@ -180,7 +180,7 @@ def orca_checks(source: Source, generated: list[Generated]) -> list[CheckProblem
       value that deserialises (a failing value makes load_presets delete the file);
     - not named like a system preset of the kind (load_presets skips it);
     - `inherits` names an Orca system preset (load_presets skips a user preset whose parent it cannot find);
-    - a filament lists `compatible_printers` that are generated or system machines.
+    - a filament or process lists `compatible_printers` that are generated or system machines.
     """
     orca = source.orca_schema
     system = orca_system_presets(source.config.orca_dir)
@@ -212,7 +212,7 @@ def orca_checks(source: Source, generated: list[Generated]) -> list[CheckProblem
         parent = doc.get("inherits", "")
         if parent and parent not in system[kind]:
             problem(f"inherits {parent!r}: no such Orca system {kind} preset")
-        if kind == "filament":
+        if kind in ("filament", "process"):
             listed = doc.get("compatible_printers") or []
             if not listed:
                 problem("compatible_printers is empty; Orca would rewrite it from the name")

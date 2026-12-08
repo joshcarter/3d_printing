@@ -10,8 +10,8 @@ The source of truth is hand-edited YAML under `source/`; `presetgen` compiles it
 PrusaSlicer 2 preset files in `prusaslicer_settings/`. The YAML says "this preset is
 like that one, with these changes", so a value lives in one place instead of being
 copied into every material x printer x nozzle combination. Calibration status goes
-into each preset's notes. For the Voron it also writes OrcaSlicer presets (used for
-calibration prints) into `orcaslicer_presets/user/default/`; see "OrcaSlicer output".
+into each preset's notes. For all three printers it also writes OrcaSlicer presets (used
+for calibration prints) into `orcaslicer_presets/user/default/`; see "OrcaSlicer output".
 PrusaSlicer 3 output is planned.
 
 Run it with `uv run presetgen <command>` from anywhere in the repo.
@@ -23,8 +23,9 @@ source/
   presetgen.yaml          where output goes; which Prusa vendor bundles `base:` names come from
   printers/voron.yaml     nozzle slots, layers under every Voron filament/print preset, Voron printer presets,
                           and the `orca:` block (Orca machines, Orca filament layer, the Orca process)
-  printers/xl.yaml        nozzle slots, layers under every XL filament/print preset (no printer presets: XL uses Prusa's)
-  printers/mk3.yaml       nozzle slots, layers under every Mk3 filament/print preset, Mk3 printer presets
+  printers/xl.yaml        nozzle slots, layers under every XL filament/print preset (no printer presets: XL uses
+                          Prusa's), and the `orca:` block
+  printers/mk3.yaml       nozzle slots, layers under every Mk3 filament/print preset, Mk3 printer presets, `orca:`
   filaments/*.yaml        filament families, grouped by material (pla, petg, abs_asa, nylon, flexible, other)
   prints/*.yaml           print families (everyday, functional)
   defaults.yaml           optional; layers under every preset of a kind on every printer (none yet)
@@ -211,8 +212,9 @@ filament:
 ```
 
 `pressure_advance` is the one name for pressure advance / linear advance on every
-printer. Keep `pressure_advance` on the Voron: the Orca output maps
-it to Orca's own setting. A filament that should emit something else can set
+printer. Keep that name: the Orca output maps it to Orca's own pressure advance, which
+Orca sends as `SET_PRESSURE_ADVANCE` on the Voron and `M900 K` on the Prusas (the XL
+firmware takes `M900 K` as `M572 S`, same units). A filament that should emit something else can set
 `start_filament_gcode` itself (and then also `filament_start_gcode` in its `orca:`
 block, see below); none does at present.
 
@@ -240,8 +242,9 @@ PA6-CF:
 - A more specific layer replaces the whole mapping, not single nozzles. To change one
   nozzle, repeat the others.
 - Use a plain value when it is the same for every nozzle. List only nozzles that are
-  in use. Per-nozzle vars work in filament presets only, and Orca gets the plain value
-  of the variant's nozzle (a per-nozzle var in a Voron `all` variant is an error).
+  in use. Per-nozzle vars work in filament presets only. Orca gets the plain value of
+  the variant's nozzle; an `all` variant with a per-nozzle var becomes one Orca filament
+  per Orca machine (see "OrcaSlicer output").
 
 ### Machine-local presets
 
@@ -272,11 +275,24 @@ the two stray copies in `prusaslicer_settings/printer/`).
 ### OrcaSlicer output
 
 OrcaSlicer is only used for calibration prints, so its presets are derived from the
-PrusaSlicer ones; nothing is maintained in Orca. Only the Voron has Orca output (the
-Orca XL files in `orcaslicer_presets/` are not managed). Every Voron filament preset
-gets an Orca filament of the same name; the two Voron printer presets become the Orca
-machines `Voron 0.4mm` and `Voron 350 - 0.6mm`; and there is one Orca process,
-`Normal @Voron 0.4mm`.
+PrusaSlicer ones; nothing is maintained in Orca. Each printer file's `orca:` block
+names the Orca machines (one per nozzle slot, named like the PrusaSlicer printer
+presets: `<label> <nozzle>`) and the one Orca process:
+
+| printer | Orca machines (parent)                                              | Orca process (parent)                                     |
+|---------|---------------------------------------------------------------------|-----------------------------------------------------------|
+| Voron   | `Voron 0.4mm`, `Voron 0.6mm` (Voron 2.4 350 0.4/0.6 nozzle)         | `Normal @Voron 0.4mm` (0.20mm Standard @Voron)            |
+| XL      | `XL 0.4mm`, `XL HF0.6mm` (Prusa XL 5T 0.4/0.6 nozzle)               | `Calibration @XL 0.4mm` (0.20mm Speed @Prusa XL 5T 0.4)   |
+| Mk3     | `Mk3 0.4mm`, `Mk3 0.6mm` (Prusa MK3S 0.4/0.6 nozzle)                | `Calibration @Mk3 0.4mm` (0.20mm Speed @MK3S 0.4)         |
+
+Every filament preset on those printers gets an Orca filament: of the same name, or,
+for an `all` (any nozzle) preset with per-nozzle vars, one per Orca machine named with
+that machine's slot suffix (`PLA @XL` becomes `PLA @XL 0.4mm` and `PLA @XL HF0.6mm`;
+`PLA @Mk3` becomes `PLA @Mk3 0.4mm`), since an Orca filament holds one pressure
+advance. Where the family has its own preset for that nozzle (`PLA @Mk3 0.6mm`), that
+one is used instead. A preset for a nozzle with no Orca machine (e.g. 0.25) has no Orca
+filament. A calibrated value for a split filament goes into that nozzle's entry of the
+per-nozzle var (`diff` says which).
 
 - **Filaments** are Orca root presets (no parent). Their values are the PrusaSlicer
   values translated by `presetgen/orca_map.yaml`: temperatures (the bed temperature goes
@@ -284,7 +300,7 @@ machines `Voron 0.4mm` and `Voron 350 - 0.6mm`; and there is one Orca process,
   colour, fan and slowdown settings, retraction overrides, start/end gcode. The
   `pressure_advance` var becomes Orca's own pressure advance (switched off when a
   filament has none). `compatible_printers` lists the Orca machine of the nozzle slot
-  (both machines for an `all` slot).
+  (all the printer's machines for an `all` slot); a process lists the printer's machines.
 - A few things have no exact Orca twin and are approximated: Orca's one overhang fan
   speed is the bridge fan speed (or the 0% overlap band if higher), applied down to the
   smallest overhang whose PrusaSlicer band already reaches that speed; the recommended
@@ -293,13 +309,18 @@ machines `Voron 0.4mm` and `Voron 350 - 0.6mm`; and there is one Orca process,
 - PrusaSlicer keys with no trustworthy Orca equivalent are not carried over (e.g.
   `filament_abrasive`, `idle_temperature`, `filament_spool_weight`, the cooling
   slowdown logic, ramping lift). `orca_map.yaml` is the complete list of what is.
-- **Machines** inherit Orca's Voron system printers and hold the translated printer
+- **Machines** inherit Orca's system printers and hold the translated printer
   preset (bed, gcode, machine limits, retraction, layer heights, thumbnails), but only
   for keys the source sets: a value PrusaSlicer would take from its built-in defaults
   is left to the Orca parent. To make such a value reach Orca, set it in the printer
   preset even if it equals the default (`printers/voron.yaml` does this for
   `machine_limits_usage: time_estimate_only`, which becomes Orca's "emit machine limits"
-  off).
+  off). Values from a `base:` count as set (the Mk3 machines carry Prusa's MK3S printer
+  preset). The XL has no printer presets in the source, so its Orca machines are the
+  parent with only their `orca:` values (none at present).
+- **Processes** are written in native Orca keys only. The Voron's holds the Normal
+  settings; the XL and Mk3 ones are Orca's Prusa process unchanged. One process serves
+  both nozzles of a printer.
 - **Print host** settings (host type, address, API key, ...) are never in the source and
   never printed. Set them up in Orca: when `build` rewrites a machine file it keeps
   the ones already in it. A `build --out` staging tree does not have them.
@@ -308,8 +329,9 @@ machines `Voron 0.4mm` and `Voron 350 - 0.6mm`; and there is one Orca process,
   under every Orca filament, and `orca.process.values`. In a filament family,
   `orca: {values: {...}}` can sit next to `values` at family, printer block or variant
   level and resolves in the same order. Keys must exist in `presetgen/schema/orca.json`;
-  `${var}` works as in `values`. The Voron's Orca filament start gcode is
-  empty (no `SET_PRESSURE_ADVANCE`: Orca sets that itself).
+  `${var}` works as in `values`. The Orca filament start gcode is empty on the Voron
+  and the Mk3 (Orca sets pressure advance itself) and only `M142` (heatbreak
+  temperature) on the XL.
 
 ```yaml
 PET-CF:
@@ -331,8 +353,11 @@ Linux with the Flatpak (`com.orcaslicer.OrcaSlicer`, whose data folder is
 `user/default` there is a symlink to `orcaslicer_presets/user/default`, and Orca keeps
 its own `OrcaSlicer.conf` and `system/`, which hold Mac paths and the Mac's Orca version.
 The Flatpak can read the link because it has `filesystems=home`. Orca drops a machine
-preset whose parent is missing, so the Voron 2.4 350 (0.4 and 0.6 nozzles) must be
-selected in Orca's printer list. With Orca closed:
+preset whose parent is missing, so the Voron 2.4 350, Prusa XL 5T and Prusa MK3S (0.4
+and 0.6 nozzles) must be selected in Orca's printer list (`models` in
+`OrcaSlicer.conf`; Orca then copies those vendors' profiles into its `system/`).
+`orcaslicer_presets/system/` holds the Voron and Prusa profiles of the Mac's Orca
+(2.4.2), which `validate` and the tests check parents against. With Orca closed:
 
 ```
 O=~/.var/app/com.orcaslicer.OrcaSlicer/config/OrcaSlicer
@@ -472,9 +497,10 @@ with `diff NAME`. The next
 
 ### Not managed
 
-Only presets for the Voron, XL and Mk3 are generated (Orca: the Voron only). The Taz,
+Only presets for the Voron, XL and Mk3 are generated. The Taz,
 Sidekick and Elegoo Saturn presets, the physical printer definitions
-(`physical_printer/`), the Orca XL presets and `base/` templates, and the old
+(`physical_printer/`), the old hand-made Orca XL presets (`PLA @XL5T`, the `base/`
+templates), and the old
 Slic3r/Simplify3D directories are edited by hand as before; presetgen never writes them
 (`status` lists the unmanaged preset files it sees).
 

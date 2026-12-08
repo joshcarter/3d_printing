@@ -20,4 +20,4 @@ source/manifest.local.json
 prusaslicer_settings/printer/Voron 0.4mm.ini
 prusaslicer_settings/printer/Voron 0.6mm.ini
 orcaslicer_presets/user/default/machine/Voron 0.4mm.json
-orcaslicer_presets/user/default/machine/Voron 350 - 0.6mm.json
+orcaslicer_presets/user/default/machine/Voron 0.6mm.json

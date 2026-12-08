@@ -6,7 +6,10 @@
 	"bridge_speed": "45",
 	"brim_type": "outer_only",
 	"brim_width": "0",
-	"compatible_printers": [],
+	"compatible_printers": [
+		"Voron 0.4mm",
+		"Voron 0.6mm"
+	],
 	"default_acceleration": "2500",
 	"detect_thin_wall": "1",
 	"enable_prime_tower": "0",

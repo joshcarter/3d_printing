@@ -1,0 +1,6 @@
+{
+	"from": "User",
+	"inherits": "Prusa XL 5T 0.6 nozzle",
+	"name": "XL HF0.6mm",
+	"version": "2.4.2.0"
+}
