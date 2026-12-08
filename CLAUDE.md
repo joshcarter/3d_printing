@@ -83,7 +83,8 @@
 
 ## Calibration
 - OrcaSlicer is used for calibration tests; PrusaSlicer lacks them. Presets are
-  in `orcaslicer_presets/` (symlinked to ~/Library/Application Support/OrcaSlicer).
+  in `orcaslicer_presets/` (on the Mac the Orca data folder is a symlink to it; on Linux
+  only `user/default` is linked, see README "Pointing Orca at the repo").
 - Every Voron filament in `source/` gets a matching Orca preset from presetgen, so
   there is no separate Orca profile to create or keep in sync.
 - Order: temp tower, flow ratio, pressure advance, max flowrate, retraction.

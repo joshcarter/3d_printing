@@ -324,6 +324,22 @@ Orca files hold only the keys presetgen generates; Orca fills in the rest. `diff
 `build` compare only those keys, so the extra keys Orca writes when you save a preset
 do not count as changes.
 
+**Pointing Orca at the repo.** On the Mac the whole Orca data folder
+(`~/Library/Application Support/OrcaSlicer`) is a symlink to `orcaslicer_presets/`. On
+Linux with the Flatpak (`com.orcaslicer.OrcaSlicer`, whose data folder is
+`~/.var/app/com.orcaslicer.OrcaSlicer/config/OrcaSlicer`), only the presets are linked:
+`user/default` there is a symlink to `orcaslicer_presets/user/default`, and Orca keeps
+its own `OrcaSlicer.conf` and `system/`, which hold Mac paths and the Mac's Orca version.
+The Flatpak can read the link because it has `filesystems=home`. Orca drops a machine
+preset whose parent is missing, so the Voron 2.4 350 (0.4 and 0.6 nozzles) must be
+selected in Orca's printer list. With Orca closed:
+
+```
+O=~/.var/app/com.orcaslicer.OrcaSlicer/config/OrcaSlicer
+mv $O/user/default $O/user/default.orig
+ln -s "$PWD/orcaslicer_presets/user/default" $O/user/default
+```
+
 ### Notes and calibration
 
 `notes:` can sit on a family, a printer block or a variant; the most specific one is
