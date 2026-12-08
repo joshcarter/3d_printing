@@ -277,13 +277,16 @@ the two stray copies in `prusaslicer_settings/printer/`).
 OrcaSlicer is only used for calibration prints, so its presets are derived from the
 PrusaSlicer ones; nothing is maintained in Orca. Each printer file's `orca:` block
 names the Orca machines (one per nozzle slot, named like the PrusaSlicer printer
-presets: `<label> <nozzle>`) and the one Orca process:
+presets: `<label> <nozzle>`) and one Orca process per machine:
 
-| printer | Orca machines (parent)                                              | Orca process (parent)                                     |
-|---------|---------------------------------------------------------------------|-----------------------------------------------------------|
-| Voron   | `Voron 0.4mm`, `Voron 0.6mm` (Voron 2.4 350 0.4/0.6 nozzle)         | `Normal @Voron 0.4mm` (0.20mm Standard @Voron)            |
-| XL      | `XL 0.4mm`, `XL HF0.6mm` (Prusa XL 5T 0.4/0.6 nozzle)               | `Calibration @XL 0.4mm` (0.20mm Speed @Prusa XL 5T 0.4)   |
-| Mk3     | `Mk3 0.4mm`, `Mk3 0.6mm` (Prusa MK3S 0.4/0.6 nozzle)                | `Calibration @Mk3 0.4mm` (0.20mm Speed @MK3S 0.4)         |
+| machine (parent)                             | process (parent)                                                  |
+|----------------------------------------------|-------------------------------------------------------------------|
+| `Voron 0.4mm` (Voron 2.4 350 0.4 nozzle)     | `Normal @Voron 0.4mm` (0.20mm Standard @Voron)                    |
+| `Voron 0.6mm` (Voron 2.4 350 0.6 nozzle)     | `Normal @Voron 0.6mm` (0.30mm Standard 0.6 nozzle @Voron)         |
+| `XL 0.4mm` (Prusa XL 5T 0.4 nozzle)          | `Calibration @XL 0.4mm` (0.20mm Speed @Prusa XL 5T 0.4)           |
+| `XL HF0.6mm` (Prusa XL 5T 0.6 nozzle)        | `Calibration @XL HF0.6mm` (0.20mm Speed @Prusa XL 5T 0.6)         |
+| `Mk3 0.4mm` (Prusa MK3S 0.4 nozzle)          | `Calibration @Mk3 0.4mm` (0.20mm Speed @MK3S 0.4)                 |
+| `Mk3 0.6mm` (Prusa MK3S 0.6 nozzle)          | `Calibration @Mk3 0.6mm` (0.20mm Detail @MK3S 0.6: Orca has no 0.20mm Speed for it) |
 
 Every filament preset on those printers gets an Orca filament: of the same name, or,
 for an `all` (any nozzle) preset with per-nozzle vars, one per Orca machine named with
@@ -300,7 +303,7 @@ per-nozzle var (`diff` says which).
   colour, fan and slowdown settings, retraction overrides, start/end gcode. The
   `pressure_advance` var becomes Orca's own pressure advance (switched off when a
   filament has none). `compatible_printers` lists the Orca machine of the nozzle slot
-  (all the printer's machines for an `all` slot); a process lists the printer's machines.
+  (all the printer's machines for an `all` slot).
 - A few things have no exact Orca twin and are approximated: Orca's one overhang fan
   speed is the bridge fan speed (or the 0% overlap band if higher), applied down to the
   smallest overhang whose PrusaSlicer band already reaches that speed; the recommended
@@ -318,15 +321,18 @@ per-nozzle var (`diff` says which).
   off). Values from a `base:` count as set (the Mk3 machines carry Prusa's MK3S printer
   preset). The XL has no printer presets in the source, so its Orca machines are the
   parent with only their `orca:` values (none at present).
-- **Processes** are written in native Orca keys only. The Voron's holds the Normal
-  settings; the XL and Mk3 ones are Orca's Prusa process unchanged. One process serves
-  both nozzles of a printer.
+- **Processes** are written in native Orca keys only, one per machine and compatible
+  with that machine alone, since extrusion widths are per nozzle. `orca.process` has the
+  shape of `orca.machine` (`values` under all of them, `variants` with `name`,
+  `inherits`, `values`) and must name the same variants. The Voron's hold the Normal
+  settings (shared values, plus widths, shells and some speeds per nozzle); the XL and
+  Mk3 ones are Orca's Prusa processes unchanged.
 - **Print host** settings (host type, address, API key, ...) are never in the source and
   never printed. Set them up in Orca: when `build` rewrites a machine file it keeps
   the ones already in it. A `build --out` staging tree does not have them.
 - Native Orca values go in `orca:` blocks and always win over translated ones. In
   `printers/voron.yaml`: `orca.machine.values` (and per variant), `orca.filament.values`
-  under every Orca filament, and `orca.process.values`. In a filament family,
+  under every Orca filament, and `orca.process.values` (and per variant). In a filament family,
   `orca: {values: {...}}` can sit next to `values` at family, printer block or variant
   level and resolves in the same order. Keys must exist in `presetgen/schema/orca.json`;
   `${var}` works as in `values`. The Orca filament start gcode is empty on the Voron
@@ -499,8 +505,7 @@ with `diff NAME`. The next
 
 Only presets for the Voron, XL and Mk3 are generated. The Taz,
 Sidekick and Elegoo Saturn presets, the physical printer definitions
-(`physical_printer/`), the old hand-made Orca XL presets (`PLA @XL5T`, the `base/`
-templates), and the old
+(`physical_printer/`), and the old
 Slic3r/Simplify3D directories are edited by hand as before; presetgen never writes them
 (`status` lists the unmanaged preset files it sees).
 

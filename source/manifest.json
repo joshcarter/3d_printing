@@ -176,9 +176,12 @@
    "orcaslicer_presets/user/default/machine/Mk3 0.6mm.json": "9b9419bc01dcbebbb1dc5e31a5f4b7b9420098729be7d03cdd87f8e1dbbc36fc",
    "orcaslicer_presets/user/default/machine/XL 0.4mm.json": "d4bb6ca32d1d80b47ba1141add6668ab13562895e6de651880c5a4068f617051",
    "orcaslicer_presets/user/default/machine/XL HF0.6mm.json": "c6e39e813ad21ef9abfc26492b67b6129cbaef68d8eeffc73f6cb1aa3aaa7f6f",
-   "orcaslicer_presets/user/default/process/Calibration @Mk3 0.4mm.json": "aa259fd200982fabb4565500f3fa5ce9aae42e58f8b088e498dde30f42c2c96a",
-   "orcaslicer_presets/user/default/process/Calibration @XL 0.4mm.json": "7f1c2fd48809aeb1c048172da55321b6eccd3dc529097f117a71c954c2088a87",
-   "orcaslicer_presets/user/default/process/Normal @Voron 0.4mm.json": "40e56b579e586093fda7111b79eda5e028432a3cab4a7a2cc5aaf25c887d4b7e"
+   "orcaslicer_presets/user/default/process/Calibration @Mk3 0.4mm.json": "cccf0c9c4ef7da5018bff89689fe9dfb070d4a53543a70d6ce08e993a5274965",
+   "orcaslicer_presets/user/default/process/Calibration @Mk3 0.6mm.json": "6b2623bb459e3ab55b935187788cac10dfd52238c65d510f0ed73b2a3d5079ec",
+   "orcaslicer_presets/user/default/process/Calibration @XL 0.4mm.json": "e615b81fd0ffeee48994d9ff226ea3873272fca4041cee4b719f7ee035691bf2",
+   "orcaslicer_presets/user/default/process/Calibration @XL HF0.6mm.json": "5905f79c7c5dc7493a939f13ff96045a163a059ce8ff412aac27f331c0c45d5d",
+   "orcaslicer_presets/user/default/process/Normal @Voron 0.4mm.json": "ce056710ffcd7500d11b04d02ab81b27da4287d975daad70b3dd1334c821fad1",
+   "orcaslicer_presets/user/default/process/Normal @Voron 0.6mm.json": "8a7dbbcd447b7e5bbe52dde5723fe5b3be48dc87d279a2719400c415480f07ae"
   }
  }
 }

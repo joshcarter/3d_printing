@@ -61,7 +61,12 @@ orca:
       # Orca sets pressure advance itself (M900 K, which the XL firmware takes as M572 S);
       # the heatbreak temperature stays in the filament start gcode.
       filament_start_gcode: M142 S${heatbreak_temp} ; heatbreak target temperature
-  # Orca's own Prusa process, for calibration prints.
+  # Orca's own Prusa processes, one per machine, for calibration prints.
   process:
-    name: Calibration @XL 0.4mm
-    inherits: 0.20mm Speed @Prusa XL 5T 0.4
+    variants:
+      '0.4':
+        name: Calibration @XL 0.4mm
+        inherits: 0.20mm Speed @Prusa XL 5T 0.4
+      HF0.6:
+        name: Calibration @XL HF0.6mm
+        inherits: 0.20mm Speed @Prusa XL 5T 0.6

@@ -34,9 +34,10 @@ ORCA_PRINTER = FILES["source/printers/p.yaml"].rstrip(" ") + """\
               filament_start_gcode: ACCEL=${pa}
               nozzle_temperature_range_low: 100
           process:
-            name: Normal @P
-            inherits: Sys Process
             values: {wall_loops: 3, outer_wall_speed: 100, gcode_label_objects: false}
+            variants:
+              "0.4": {name: Normal @P, inherits: Sys Process}
+              "0.6": {name: Normal @P 0.6, inherits: Sys Process 0.6, values: {outer_wall_speed: 80}}
         """
 
 ORCA_FILAMENTS = """\
@@ -271,7 +272,10 @@ def test_orca_layers_resolve_in_values_order_and_beat_mapped_values(project):
     process = outs[("process", "Normal @P")].values
     assert process["outer_wall_speed"] == "100" and process["gcode_label_objects"] == "0"
     assert process["inherits"] == "Sys Process"
-    assert process["compatible_printers"] == ["P 0.4", "P 350 - 0.6"]  # the printer's machines
+    assert process["compatible_printers"] == ["P 0.4"]  # its variant's machine
+    process6 = outs[("process", "Normal @P 0.6")].values
+    assert process6["outer_wall_speed"] == "80" and process6["wall_loops"] == "3"  # variant over shared
+    assert process6["inherits"] == "Sys Process 0.6" and process6["compatible_printers"] == ["P 350 - 0.6"]
 
 
 def test_explain_shows_mapped_and_native_provenance(project, capsys):
@@ -323,7 +327,7 @@ def test_per_nozzle_vars_reach_orca_as_the_slot_value(project, capsys):
     assert "${pressure_advance} = {0.4: 0.05, 0.6: 0.025}" in capsys.readouterr().out
 
 
-def test_per_nozzle_vars_in_a_slot_without_nozzle_split_the_orca_filament_per_machine(project, capsys):
+def test_per_nozzle_vars_in_a_slot_without_nozzle_split_the_orca_filament_per_machine(project):
     make_project(project, {**ORCA_OVERRIDES, "source/filaments/a.yaml":
                            PER_NOZZLE_FILAMENT.replace('{"0.4": {}, "0.6": {}}', "{all: {}}")})
     source = load_source(project)
@@ -353,7 +357,8 @@ def test_a_family_output_for_the_machines_slot_beats_the_split(project):
 
 def test_an_output_whose_nozzle_has_no_orca_machine_has_no_orca_filament(project):
     printer = ORCA_PRINTER.replace(
-        '              "0.6": {name: P 350 - 0.6, inherits: Sys 0.6, values: {nozzle_type: hardened_steel}}\n', "")
+        '              "0.6": {name: P 350 - 0.6, inherits: Sys 0.6, values: {nozzle_type: hardened_steel}}\n', "").replace(
+        '              "0.6": {name: Normal @P 0.6, inherits: Sys Process 0.6, values: {outer_wall_speed: 80}}\n', "")
     make_project(project, {**ORCA_OVERRIDES, "source/printers/p.yaml": printer})
     outs = orca_outputs(project)
     assert ("filament", "Child @P") in outs and ("filament", "Child @P 0.6mm") not in outs
@@ -370,7 +375,7 @@ NATIVE_PRINTER = """\
         values: {retract_lift_below: 7}
         variants:
           "0.4": {name: Q 0.4mm, inherits: Sys Q, values: {nozzle_type: hardened_steel}}
-      process: {name: Normal @Q, inherits: Sys Process}
+      process: {variants: {"0.4": {name: Normal @Q, inherits: Sys Process}}}
     """
 
 
@@ -387,6 +392,8 @@ def test_a_printer_without_printer_presets_gets_native_orca_machines(project):
 def test_a_printer_with_printer_presets_needs_one_per_orca_machine(project):
     printer = ORCA_PRINTER.replace('"0.4": {name: P 0.4, inherits: Sys 0.4}',
                                    '"0.4": {name: P 0.4, inherits: Sys 0.4}\n              all: {name: P any, inherits: Sys}')
+    printer = printer.replace('"0.4": {name: Normal @P, inherits: Sys Process}',
+                              '"0.4": {name: Normal @P, inherits: Sys Process}\n              all: {name: Normal any, inherits: Sys}')
     printer = printer.replace("          all:\n            suffix: \"\"\n",
                               "          all:\n            nozzle: 0.5\n            suffix: \"\"\n")
     make_project(project, {**ORCA_OVERRIDES, "source/printers/p.yaml": printer})
@@ -404,7 +411,7 @@ def test_build_writes_both_targets_and_the_manifest_keeps_them_apart(project):
     assert set(m) == {"prusaslicer", "orca"}
     assert sorted(m["orca"]) == sorted(f"orca/user/default/{k}/{n}.json" for k, n in [
         ("machine", "P 0.4"), ("machine", "P 350 - 0.6"), ("filament", "Child @P"), ("filament", "Child @P 0.6mm"),
-        ("filament", "Derived Custom"), ("process", "Normal @P")])
+        ("filament", "Derived Custom"), ("process", "Normal @P"), ("process", "Normal @P 0.6")])
     text = (project / CHILD).read_text()
     doc = json.loads(text)
     assert text.startswith('{\n\t"chamber_minimal_temperature": [\n\t\t"0"\n\t],') and text.endswith("}\n")
@@ -530,7 +537,8 @@ def test_validate_orca_statically(project, capsys):
     assert cli.main(["--root", str(project), "validate", "--target", "orca"]) == 1
     out = capsys.readouterr().out
     assert "Normal @P.json: inherits 'Sys Process': no such Orca system process preset" in out
-    assert "orca static check: 6 presets, 1 problems" in out
+    assert "Normal @P 0.6.json: inherits 'Sys Process 0.6': no such Orca system process preset" in out
+    assert "orca static check: 7 presets, 2 problems" in out
 
 
 def test_real_source_orca_outputs_pass_the_static_checks():
@@ -540,10 +548,11 @@ def test_real_source_orca_outputs_pass_the_static_checks():
     generated = build.generate(source, resolve_all(source), ("orca",))
     assert orca_checks(source, generated) == []
     names = {Path(g.rel).name for g in generated}
-    assert len(generated) == 82
-    assert {"Voron 0.4mm.json", "Voron 0.6mm.json", "Normal @Voron 0.4mm.json",
-            "XL 0.4mm.json", "XL HF0.6mm.json", "Calibration @XL 0.4mm.json", "PLA @XL 0.4mm.json", "PLA @XL HF0.6mm.json",
-            "Mk3 0.4mm.json", "Mk3 0.6mm.json", "Calibration @Mk3 0.4mm.json", "PLA @Mk3 0.4mm.json",
+    assert len(generated) == 85
+    assert {"Voron 0.4mm.json", "Voron 0.6mm.json", "Normal @Voron 0.4mm.json", "Normal @Voron 0.6mm.json",
+            "XL 0.4mm.json", "XL HF0.6mm.json", "Calibration @XL 0.4mm.json", "Calibration @XL HF0.6mm.json",
+            "PLA @XL 0.4mm.json", "PLA @XL HF0.6mm.json", "Mk3 0.4mm.json", "Mk3 0.6mm.json",
+            "Calibration @Mk3 0.4mm.json", "Calibration @Mk3 0.6mm.json", "PLA @Mk3 0.4mm.json",
             "PLA @Mk3 0.6mm.json", "TPU @Mk3.json"} <= names
     for g in generated:
         assert "SET_PRESSURE_ADVANCE" not in g.text
@@ -607,3 +616,11 @@ def test_committed_table_matches_a_fresh_harvest():
         pytest.skip("PRESETGEN_ORCA_SOURCES not set (Orca source checkouts to harvest)")
     h = harvest_orca(parse_sources(spec.split()))
     assert to_json_text(h.data) == ORCA_SCHEMA_PATH.read_text()
+
+
+def test_process_variants_must_match_the_machines(project):
+    printer = ORCA_PRINTER.replace(
+        '              "0.6": {name: Normal @P 0.6, inherits: Sys Process 0.6, values: {outer_wall_speed: 80}}\n', "")
+    make_project(project, {**ORCA_OVERRIDES, "source/printers/p.yaml": printer})
+    with pytest.raises(SourceError, match=r"orca.process.variants: must name the same variants as machine.variants"):
+        load_source(project)

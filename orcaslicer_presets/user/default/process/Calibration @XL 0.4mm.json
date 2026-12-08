@@ -1,11 +1,10 @@
 {
 	"compatible_printers": [
-		"XL 0.4mm",
-		"XL HF0.6mm"
+		"XL 0.4mm"
 	],
 	"from": "User",
 	"inherits": "0.20mm Speed @Prusa XL 5T 0.4",
 	"name": "Calibration @XL 0.4mm",
-	"notes": "[presetgen] source/printers/xl.yaml: orca process. Edit the source, not this preset.\n",
+	"notes": "[presetgen] source/printers/xl.yaml: orca process / 0.4. Edit the source, not this preset.\n",
 	"version": "2.4.2.0"
 }

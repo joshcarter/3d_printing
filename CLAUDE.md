@@ -27,7 +27,7 @@
 - XL and Mk3 presets derive from Prusa's system presets (`base:`), resolved from
   `prusaslicer_settings/vendor/PrusaResearch.ini` at build time.
 - Unmanaged (left alone by presetgen): Taz, Sidekick and Elegoo presets, physical
-  printers, and the old hand-made XL presets in Orca (`PLA @XL5T`, `base/`).
+  printers.
 
 ## Printer
 - Voron 2.4 350mm, Klipper firmware, BTT Octopus V1

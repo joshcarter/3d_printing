@@ -7,8 +7,7 @@
 	"brim_type": "outer_only",
 	"brim_width": "0",
 	"compatible_printers": [
-		"Voron 0.4mm",
-		"Voron 0.6mm"
+		"Voron 0.4mm"
 	],
 	"default_acceleration": "2500",
 	"detect_thin_wall": "1",
@@ -39,7 +38,7 @@
 	"min_skirt_length": "20",
 	"minimum_sparse_infill_area": "0",
 	"name": "Normal @Voron 0.4mm",
-	"notes": "[presetgen] source/printers/voron.yaml: orca process. Edit the source, not this preset.\n",
+	"notes": "[presetgen] source/printers/voron.yaml: orca process / 0.4. Edit the source, not this preset.\n",
 	"only_one_wall_first_layer": "1",
 	"only_one_wall_top": "1",
 	"outer_wall_acceleration": "2500",

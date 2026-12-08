@@ -228,7 +228,13 @@ orca:
     values:
       # Orca sets pressure advance itself (M900 K, from the pressure_advance var).
       filament_start_gcode: ''
-  # Orca's own Prusa process, for calibration prints.
+  # Orca's own Prusa processes, one per machine, for calibration prints. Orca has no
+  # 0.20mm Speed for the MK3S 0.6; 0.20mm Detail has the 0.6 widths (0.65).
   process:
-    name: Calibration @Mk3 0.4mm
-    inherits: 0.20mm Speed @MK3S 0.4
+    variants:
+      '0.4':
+        name: Calibration @Mk3 0.4mm
+        inherits: 0.20mm Speed @MK3S 0.4
+      '0.6':
+        name: Calibration @Mk3 0.6mm
+        inherits: 0.20mm Detail @MK3S 0.6

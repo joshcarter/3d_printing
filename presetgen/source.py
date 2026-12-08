@@ -133,9 +133,9 @@ class PrinterPreset:
 
 @dataclass
 class OrcaPreset:
-    """An Orca machine preset (one per printer variant) or the printer's Orca process preset."""
+    """An Orca machine or process preset (one of each per nozzle variant with Orca output)."""
 
-    variant: str | None  # None for the process preset
+    variant: str
     name: str
     inherits: str  # Orca system preset
     layer: Layer  # native Orca values
@@ -148,7 +148,8 @@ class OrcaPrinter:
     machine_layer: Layer  # under every Orca machine preset
     machines: dict[str, OrcaPreset]  # variant -> machine preset
     filament_layer: Layer  # under every Orca filament preset
-    process: OrcaPreset
+    process_layer: Layer  # under every Orca process preset
+    processes: dict[str, OrcaPreset]  # variant -> process preset (the same variants as machines)
 
 
 @dataclass
@@ -335,7 +336,7 @@ def _orca_family_layer(obj: dict, where: str, kind: str, orca: OrcaSchema) -> La
     return _orca_layer(obj["orca"], f"{where}.orca", "filament", orca)
 
 
-def _orca_preset(obj: object, where: str, variant: str | None, orca: OrcaSchema, kind: str) -> OrcaPreset:
+def _orca_preset(obj: object, where: str, variant: str, orca: OrcaSchema, kind: str) -> OrcaPreset:
     obj = _mapping(obj, where, ("name", "inherits", "values"), ("name", "inherits"))
     return OrcaPreset(variant, _str(obj["name"], f"{where}.name", optional=False),
                       _str(obj["inherits"], f"{where}.inherits", optional=False),
@@ -343,21 +344,31 @@ def _orca_preset(obj: object, where: str, variant: str | None, orca: OrcaSchema,
 
 
 def load_orca_printer(obj: object, where: str, slots: dict[str, Slot], orca: OrcaSchema) -> OrcaPrinter:
-    """A printer file's `orca:` block (machine presets, filament layer, the process preset)."""
+    """A printer file's `orca:` block: machine presets, the filament layer, process presets.
+
+    `machine` and `process` have the same shape, `{values, variants: {<nozzle variant>:
+    {name, inherits, values}}}`, and name the same variants: each machine gets the process
+    of its nozzle."""
     obj = _mapping(obj, where, ("machine", "filament", "process"), ("machine", "process"))
-    machine = _mapping(obj["machine"], f"{where}.machine", ("values", "variants"), ("variants",))
-    machines = {}
-    for vid, sub in _mapping(machine["variants"], f"{where}.machine.variants").items():
-        sw = f"{where}.machine.variants.{vid}"
-        if vid not in slots or slots[vid].nozzle is None:
-            raise SourceError(f"{sw}: not a nozzle variant of this printer (declared: "
-                              f"{', '.join(v for v, s in slots.items() if s.nozzle is not None)})")
-        machines[vid] = _orca_preset(sub, sw, vid, orca, "machine")
+    presets: dict[str, tuple[Layer, dict[str, OrcaPreset]]] = {}
+    for kind in ("machine", "process"):
+        w = f"{where}.{kind}"
+        block = _mapping(obj[kind], w, ("values", "variants"), ("variants",))
+        variants = {}
+        for vid, sub in _mapping(block["variants"], f"{w}.variants").items():
+            sw = f"{w}.variants.{vid}"
+            if vid not in slots or slots[vid].nozzle is None:
+                raise SourceError(f"{sw}: not a nozzle variant of this printer (declared: "
+                                  f"{', '.join(v for v, s in slots.items() if s.nozzle is not None)})")
+            variants[vid] = _orca_preset(sub, sw, vid, orca, kind)
+        presets[kind] = (_orca_layer({"values": block.get("values")}, w, kind, orca), variants)
+    if set(presets["process"][1]) != set(presets["machine"][1]):
+        raise SourceError(f"{where}.process.variants: must name the same variants as machine.variants "
+                          f"({', '.join(presets['machine'][1])}), one process per machine")
     return OrcaPrinter(
-        _orca_layer({"values": machine.get("values")}, f"{where}.machine", "machine", orca),
-        machines,
+        *presets["machine"],
         _orca_layer(obj.get("filament"), f"{where}.filament", "filament", orca),
-        _orca_preset(obj["process"], f"{where}.process", None, orca, "process"),
+        *presets["process"],
     )
 
 

@@ -114,7 +114,10 @@ def collect_sites(source: Source) -> list[Site]:
             add(p.orca.machine_layer, g, 1, True)
             for m in p.orca.machines.values():
                 add(m.layer, g, 2, True)
-            add(p.orca.process.layer, Group(p.file, "orca.process", "print", False), 1, True)
+            g = Group(p.file, "orca.process", "print", False)
+            add(p.orca.process_layer, g, 1, True)
+            for proc in p.orca.processes.values():
+                add(proc.layer, g, 2, True)
     for kind, fams in source.families.items():
         for fam in fams.values():
             rank = 10 + 3 * (len(like_chain(fams, fam)) - 1)
@@ -169,7 +172,7 @@ class Model:
         if oo.kind == "machine":
             return [p.orca.machine_layer, p.orca.machines[oo.variant].layer]
         if oo.kind == "process":
-            return [p.orca.process.layer]
+            return [p.orca.process_layer, p.orca.processes[oo.variant].layer]
         layers = [p.orca.filament_layer]
         fams = self.source.families["filament"]
         for fam in like_chain(fams, fams[oo.ps.family]):
@@ -226,7 +229,7 @@ class Model:
             return resolve_filament(self.source, p, ps, oo.machine_variant)
         if oo.kind == "machine":
             return resolve_machine(self.source, p, oo.variant, {("printer", p.id, oo.variant): ps})
-        return resolve_process(self.source, p)
+        return resolve_process(self.source, p, oo.variant)
 
     def unchanged(self, outs: set[OutKey]) -> bool:
         """Whether these outputs resolve to exactly what they were (a resolve error counts as a change)."""

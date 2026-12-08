@@ -19,7 +19,9 @@ For a printer with an `orca:` block (see source.py):
   parent), then `orca.machine.values`, then the variant's `values`. A printer with no
   PrusaSlicer printer presets at all (the XL uses Prusa's) gets machines of native
   values only;
-- one process preset, written in native Orca keys, compatible with the printer's machines.
+- one process preset per `orca.process.variants` entry (the same variants as the
+  machines), written in native Orca keys: `orca.process.values`, then the variant's
+  `values`; compatible with the machine of its variant only.
 
 `${var}` in a native string value takes the PrusaSlicer output's vars; a per-nozzle
 var gives the value for the slot's nozzle (an error in a slot without one, since Orca
@@ -68,7 +70,7 @@ class OrcaOutput:
     kind: str  # filament / machine / process
     name: str
     printer: str  # printer id
-    variant: str | None  # None for the process preset
+    variant: str  # the nozzle variant (a filament: its PrusaSlicer output's, e.g. "all")
     source_file: str
     # A filament split per nozzle (see the module docstring): the machine variant it is for.
     machine_variant: str | None = None
@@ -201,20 +203,20 @@ def filament_outputs(source: Source, p: Printer, ps: Output, outputs: list[Outpu
     return [resolve_filament(source, p, ps, mv) for mv in p.orca.machines if mv not in own]
 
 
-def resolve_process(source: Source, p: Printer) -> OrcaOutput:
-    preset = p.orca.process
-    out = OrcaOutput("process", preset.name, p.id, None, p.file)
-    _merge(source, out, {}, [preset.layer], {})
+def resolve_process(source: Source, p: Printer, variant: str) -> OrcaOutput:
+    preset = p.orca.processes[variant]
+    out = OrcaOutput("process", preset.name, p.id, variant, p.file)
+    _merge(source, out, {}, [p.orca.process_layer, preset.layer], {})
     _set(out, "inherits", preset.inherits, "`inherits:` of the Orca process preset")
-    _set(out, "compatible_printers", [m.name for m in p.orca.machines.values()],
-         f"the Orca machines in {p.file}")
-    _set(out, "notes", f"{NOTES_HEADER_MARKER} {p.file}: orca process. Edit the source, not this preset.\n",
-         "generated header")
+    _set(out, "compatible_printers", [p.orca.machines[variant].name],
+         f"the Orca machine for variant {variant} in {p.file}")
+    _set(out, "notes", f"{NOTES_HEADER_MARKER} {p.file}: orca process / {variant}. "
+                       "Edit the source, not this preset.\n", "generated header")
     return out
 
 
 def resolve_orca(source: Source, outputs: list[Output]) -> list[OrcaOutput]:
-    """Every Orca output: per printer with an `orca:` block, machines, filaments, then the process."""
+    """Every Orca output: per printer with an `orca:` block, machines, filaments, then processes."""
     ps_by_key = {(o.kind, o.printer, o.variant): o for o in outputs if o.kind == "printer"}
     result = []
     for p in source.printers.values():
@@ -224,7 +226,7 @@ def resolve_orca(source: Source, outputs: list[Output]) -> list[OrcaOutput]:
         for o in outputs:
             if o.kind == "filament" and o.printer == p.id:
                 result += filament_outputs(source, p, o, outputs)
-        result.append(resolve_process(source, p))
+        result += [resolve_process(source, p, vid) for vid in p.orca.processes]
     seen: dict[tuple[str, str], OrcaOutput] = {}
     for out in result:
         other = seen.setdefault((out.kind, out.name), out)
